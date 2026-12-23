@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>三國霸業</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/earlyaccess/cwtexyen.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0e13;--panel:#151a22;--panel2:#1c232f;--line:#3a3222;--gold:#c9a227;--gold2:#e8c766;--ink:#ece5d3;--mut:#9a9584;--red:#c0392b;--grn:#3f9e63;--blu:#4a7fb5}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:linear-gradient(180deg,#262e3c,#1a212d);color:var(--ink);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;min-height:40px;transition:.15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.gold{background:linear-gradient(180deg,#e8c766,#b8912a);color:#241a05;border-color:#8a6d1a}
+button.red{background:linear-gradient(180deg,#a93226,#7b241c);border-color:#5e1a13}
+button.sel{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2) inset,0 0 14px #c9a22744}
+select,input[type=range]{accent-color:var(--gold)}
+select{background:#11161f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px;min-height:40px;font-size:14px;width:100%}
+/* ===== 選單 ===== */
+#menu{position:fixed;inset:0;z-index:50;overflow-y:auto;background:
+ radial-gradient(1100px 520px at 50% -8%,#3d2f12 0%,transparent 55%),
+ radial-gradient(800px 600px at 85% 110%,#1d2c3f 0%,transparent 55%),
+ linear-gradient(180deg,#10141c,#0b0e13);padding:22px 16px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.menu-in{max-width:880px;margin:0 auto}
+.title{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:clamp(52px,13vw,96px);text-align:center;line-height:1.05;margin:8px 0 0;color:#f0d98c;text-shadow:0 3px 0 #6d5510,0 8px 28px #000,0 0 46px #c9a22755;letter-spacing:.06em}
+.subtitle{text-align:center;color:var(--mut);font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.42em;font-size:13px;margin:8px 0 4px}
+.rule{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px auto;max-width:560px;position:relative}
+.rule:after{content:"◆";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--gold2);font-size:11px;background:#10141c;padding:0 8px}
+h2.sec{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;color:var(--gold2);letter-spacing:.18em;margin:20px 2px 10px}
+.scen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.scen-grid{grid-template-columns:1fr}}
+.scen{text-align:left;padding:14px;border-radius:16px;background:linear-gradient(165deg,#222a38,#141a24);position:relative;overflow:hidden}
+.scen b{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:19px;display:block}
+.scen .yr{color:var(--gold2);font-weight:900;font-size:13px;letter-spacing:.1em}
+.scen p{margin:7px 0 0;color:var(--mut);font-size:13px;line-height:1.55;font-weight:400}
+.lord-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.lord{padding:10px 8px 9px;border-radius:16px;text-align:center;background:linear-gradient(170deg,#212938,#141a24)}
+.lord .pt{width:88px;height:88px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);box-shadow:0 4px 14px #000a,0 0 0 3px #c9a22733}
+.lord .pt svg{width:100%;height:100%;display:block}
+.lord b{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;display:block}
+.lord span{color:var(--mut);font-size:12px;display:block;margin-top:2px;line-height:1.45}
+.lord .diff{color:var(--gold2);font-size:11px;letter-spacing:.14em}
+.menu-btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.menu-btns button{flex:1;min-width:140px;padding:14px;font-size:16px;border-radius:14px}
+/* ===== 主畫面 ===== */
+#game{display:none;height:100dvh;flex-direction:column;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(180deg,#1a212e,#12171f);border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:5}
+header .date{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;font-size:16px;color:var(--gold2);white-space:nowrap}
+header .fac{display:flex;align-items:center;gap:6px;font-weight:900;white-space:nowrap}
+.dot{width:13px;height:13px;border-radius:50%;border:1.5px solid #0008;box-shadow:0 0 0 1px #fff3}
+.res{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{background:#0e131b;border:1px solid #2b3342;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip b{color:var(--gold2)}
+.chip.ap b{color:#7fd08f}
+header button{padding:7px 12px;min-height:38px}
+main{flex:1;display:flex;min-height:0}
+#mapWrap{flex:1;position:relative;min-width:0;background:#0d1219;overflow:hidden}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+.zoomBtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zoomBtns button{width:40px;height:40px;padding:0;font-size:18px;border-radius:50%}
+#mapTip{position:absolute;left:10px;bottom:10px;background:#0c1017cc;border:1px solid var(--line);color:var(--mut);font-size:12px;padding:6px 10px;border-radius:999px;z-index:4;pointer-events:none}
+.city{cursor:pointer}
+.city .cname{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;fill:#f3ecd9;paint-order:stroke;stroke:#0a0d12;stroke-width:3.5px;stroke-linejoin:round}
+.city .ctroop{fill:#cfd6e2;paint-order:stroke;stroke:#0a0d12;stroke-width:3px;font-weight:700}
+.city.selCity .halo{opacity:1}
+.city .halo{opacity:0;transition:.2s}
+/* ===== 面板 ===== */
+#panel{width:392px;max-width:44vw;background:linear-gradient(180deg,#171e29,#12171f);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;gap:4px;padding:8px 8px 0}
+#tabs button{flex:1;padding:8px 2px;font-size:13.5px;border-radius:11px 11px 0 0;border-bottom:none;background:#10151e;color:var(--mut)}
+#tabs button.on{background:var(--panel2);color:var(--gold2);border-color:var(--line)}
+#tabBody{flex:1;overflow-y:auto;padding:13px;background:var(--panel2);border-top:1px solid var(--line)}
+@media(max-width:820px){
+ header{gap:5px;padding:7px 8px}
+ header .date{font-size:14px}header .fac{font-size:13px}
+ .res{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+ .chip{font-size:11.5px;padding:4px 8px}
+ header button{padding:6px 9px;font-size:13px;min-height:36px}
+ main{flex-direction:column}
+ #mapWrap{flex:1.15}
+ #panel{width:100%;max-width:none;flex:1;border-left:none;border-top:1px solid var(--line)}
+}
+.card{background:linear-gradient(165deg,#202836,#161d28);border:1px solid #2e3748;border-radius:16px;padding:13px;margin-bottom:11px}
+.card h3{margin:0 0 8px;font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;color:var(--gold2);letter-spacing:.06em}
+.cityHead{display:flex;align-items:center;gap:10px}
+.cityHead .big{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:25px;font-weight:900}
+.cityHead .own{color:var(--mut);font-size:13px}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:10px}
+.stat{font-size:13px}
+.stat .lab{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:3px}
+.stat .lab b{color:var(--ink)}
+.bar{height:7px;background:#0c1017;border-radius:99px;overflow:hidden;border:1px solid #2a3242}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8a6d1a,var(--gold2))}
+.bar.g i{background:linear-gradient(90deg,#27663f,#57c47e)}
+.bar.b i{background:linear-gradient(90deg,#2c4f78,#6aa6d8)}
+.bar.r i{background:linear-gradient(90deg,#7b241c,#e06a55)}
+.actGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actGrid button{text-align:left;padding:10px 12px;border-radius:13px}
+.actGrid button b{display:block;font-size:15px}
+.actGrid button span{font-size:12px;color:var(--mut);font-weight:400}
+.genRow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #262f3f}
+.genRow:last-child{border-bottom:none}
+.genRow .pt{width:58px;height:58px;border-radius:50%;overflow:hidden;border:1.5px solid var(--gold);flex:none;background:#222}
+.genRow .pt svg{width:100%;height:100%;display:block}
+.genRow .nm{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;font-size:16px}
+.genRow .sub{color:var(--mut);font-size:12px;line-height:1.5}
+.genRow .grow{flex:1;min-width:0}
+.mini{padding:6px 10px;min-height:36px;font-size:13px;border-radius:10px}
+.five{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.five span{background:#0e131b;border:1px solid #2b3342;border-radius:7px;padding:1px 6px;font-size:11.5px;color:var(--mut)}
+.five b{color:var(--gold2)}
+.logItem{padding:8px 2px;border-bottom:1px solid #262f3f;font-size:13.5px;line-height:1.6}
+.logItem .when{color:var(--gold2);font-size:12px;font-weight:900;margin-right:6px}
+.empty{color:var(--mut);text-align:center;padding:22px 8px;font-size:14px;line-height:1.7}
+.relBar{height:8px;background:#0c1017;border-radius:99px;position:relative;border:1px solid #2a3242;margin:6px 0}
+.relBar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.tag{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--gold2);margin-left:6px;vertical-align:2px}
+.tag.ally{color:#7fd08f;border-color:#27663f}.tag.war{color:#f0937f;border-color:#7b241c}
+/* ===== 彈窗 ===== */
+.overlay{position:fixed;inset:0;background:#05070bd9;z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+.sheet{background:linear-gradient(170deg,#1e2634,#131922);border:1px solid var(--gold);border-radius:20px;max-width:560px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 24px 70px #000}
+.sheet h2{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;margin:0 0 4px;font-size:22px;color:var(--gold2)}
+.sheet .sub{color:var(--mut);font-size:13px;line-height:1.6;margin-bottom:12px}
+.sheet .btns{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.sheet .btns button{flex:1;min-width:110px;padding:12px}
+.seg{display:flex;gap:7px;margin:8px 0}
+.seg button{flex:1}
+label.fl{display:block;font-size:13px;color:var(--mut);font-weight:700;margin:12px 0 5px}
+input[type=range]{width:100%;height:36px}
+.helpList{font-size:14px;line-height:1.75;color:#ddd6c2}
+.helpList b{color:var(--gold2)}
+/* 戰鬥 */
+#battleSheet{max-width:640px}
+.vs{display:flex;align-items:stretch;gap:10px;margin:12px 0}
+.army{flex:1;text-align:center;background:#10151e;border:1px solid #2e3748;border-radius:16px;padding:12px 8px}
+.army .pt{width:96px;height:96px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:2px solid var(--gold)}
+.army .pt svg{width:100%;height:100%}
+.army .nm{font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;font-size:17px}
+.army .tp{font-size:22px;font-weight:900;color:var(--gold2)}
+.vsMid{align-self:center;font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:30px;color:var(--red);text-shadow:0 2px 10px #000}
+.hpbar{height:10px;background:#0a0e14;border-radius:99px;overflow:hidden;border:1px solid #2a3242;margin-top:7px}
+.hpbar i{display:block;height:100%;transition:width .45s}
+#battleLog{height:118px;overflow-y:auto;background:#0c1017;border:1px solid #262f3f;border-radius:13px;padding:10px 12px;font-size:13.5px;line-height:1.75}
+.tactics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+.tactics button{padding:9px 2px;font-size:13.5px}
+.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:#1c232fee;border:1px solid var(--gold);color:var(--ink);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 30px #000}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.slotRow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #262f3f}
+.slotRow .grow{flex:1}.slotRow .sub{color:var(--mut);font-size:12.5px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="menu"><div class="menu-in">
+  <div class="title">三國霸業</div>
+  <div class="subtitle">掌 控 變 化 ・ 制 霸 亂 世</div>
+  <div class="rule"></div>
+  <h2 class="sec">一、選擇劇本</h2>
+  <div class="scen-grid" id="scenGrid"></div>
+  <h2 class="sec">二、選擇君主</h2>
+  <div class="lord-grid" id="lordGrid"></div>
+  <div class="menu-btns">
+    <button class="gold" id="startBtn">⚔ 出師討伐，開局！</button>
+    <button id="continueBtn">繼續遊戲</button>
+    <button id="helpBtn">玩法說明</button>
+  </div>
+  <p style="text-align:center;color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:16px">內政・人才・外交・計略・攻城戰・單挑火計 —— 統一全圖者為天下之主。<br>進度存於本機瀏覽器（3 個存檔槽）。</p>
+</div></div>
+
+<div id="game">
+  <header>
+    <span class="date" id="hDate"></span>
+    <span class="fac"><span class="dot" id="hDot"></span><span id="hFac"></span></span>
+    <div class="res" id="hRes"></div>
+    <button id="saveBtn">存檔</button>
+    <button id="menuBtn">選單</button>
+    <button class="gold" id="endTurnBtn">結束回合 ▶</button>
+  </header>
+  <main>
+    <div id="mapWrap">
+      <svg id="map" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet" aria-label="中國地圖"></svg>
+      <div class="zoomBtns"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="縮小">－</button><button id="zoomFit" aria-label="全圖">⌂</button></div>
+      <div id="mapTip">拖曳移動地圖・點城池查看詳情</div>
+    </div>
+    <section id="panel">
+      <nav id="tabs">
+        <button data-tab="city" class="on">城池</button>
+        <button data-tab="gen">武將</button>
+        <button data-tab="dip">外交</button>
+        <button data-tab="strat">計略</button>
+        <button data-tab="log">軍情</button>
+      </nav>
+      <div id="tabBody"></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="expOverlay"><div class="sheet" id="expSheet"></div></div>
+<div class="overlay" id="battleOverlay"><div class="sheet" id="battleSheet"></div></div>
+<div class="overlay" id="modalOverlay"><div class="sheet" id="modalSheet"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 資料 ================= */
+const CITIES=[
+["xiangping","襄平",884,86],["beiping","北平",762,128],["ye","鄴",652,208],["jinyang","晉陽",542,168],
+["wuwei","武威",298,146],["anding","安定",392,228],["tianshui","天水",332,302],["hanzhong","漢中",392,392],
+["changan","長安",462,300],["luoyang","洛陽",562,300],["xuchang","許昌",622,352],["chenliu","陳留",664,298],
+["puyang","濮陽",704,248],["pingyuan","平原",744,206],["linzi","臨淄",834,238],["beihai","北海",862,302],
+["xiapi","下邳",792,362],["xiaopei","小沛",732,382],["shouchun","壽春",702,452],["guangling","廣陵",804,442],
+["jianye","建業",824,512],["wu","吳",884,562],["kuaiji","會稽",862,644],["chaisang","柴桑",682,562],
+["yuzhang","豫章",682,644],["lujiang","廬江",724,512],["jiangxia","江夏",602,502],["xiangyang","襄陽",542,462],
+["wan","宛",542,392],["jiangling","江陵",522,542],["changsha","長沙",562,632],["wuling","武陵",472,612],
+["lingling","零陵",522,702],["guiyang","桂陽",612,712],["chengdu","成都",302,522],["zitong","梓潼",332,452],
+["jiangzhou","江州",382,592],["yunnan","雲南",262,702],["jianning","建寧",336,726],["jiaozhi","交趾",446,752],
+["nanhai","南海",662,758],["cangwu","蒼梧",582,752],["shangyong","上庸",462,452],["runan","汝南",622,424],
+["qiao","譙",682,412]
+];
+const CITY={};CITIES.forEach(c=>CITY[c[0]]={id:c[0],name:c[1],x:c[2],y:c[3]});
+const EDGES=[["xiangping","beiping"],["beiping","pingyuan"],["beiping","ye"],["ye","jinyang"],["ye","puyang"],["ye","pingyuan"],
+["jinyang","luoyang"],["jinyang","anding"],["wuwei","anding"],["anding","changan"],["anding","tianshui"],["tianshui","changan"],
+["tianshui","hanzhong"],["changan","luoyang"],["changan","hanzhong"],["luoyang","xuchang"],["luoyang","wan"],["xuchang","chenliu"],
+["xuchang","wan"],["xuchang","runan"],["chenliu","puyang"],["chenliu","qiao"],["puyang","pingyuan"],["pingyuan","linzi"],
+["linzi","beihai"],["beihai","xiapi"],["xiapi","xiaopei"],["xiapi","guangling"],["xiaopei","qiao"],["xiaopei","shouchun"],
+["qiao","runan"],["qiao","shouchun"],["runan","wan"],["runan","shouchun"],["shouchun","guangling"],["shouchun","lujiang"],
+["guangling","jianye"],["jianye","wu"],["jianye","lujiang"],["wu","kuaiji"],["kuaiji","yuzhang"],["lujiang","chaisang"],
+["lujiang","jiangxia"],["chaisang","jiangxia"],["chaisang","yuzhang"],["yuzhang","guiyang"],["yuzhang","changsha"],
+["jiangxia","xiangyang"],["jiangxia","changsha"],["xiangyang","wan"],["xiangyang","shangyong"],["xiangyang","jiangling"],
+["shangyong","hanzhong"],["hanzhong","zitong"],["zitong","chengdu"],["chengdu","jiangzhou"],["jiangzhou","wuling"],
+["jiangzhou","jianning"],["jiangling","wuling"],["jiangling","changsha"],["wuling","lingling"],["changsha","lingling"],
+["changsha","guiyang"],["lingling","guiyang"],["lingling","cangwu"],["guiyang","cangwu"],["guiyang","nanhai"],
+["cangwu","nanhai"],["cangwu","jiaozhi"],["jianning","yunnan"],["jianning","jiaozhi"],["yunnan","chengdu"],["wan","runan"]];
+const ADJ={};CITIES.forEach(c=>ADJ[c[0]]=[]);
+EDGES.forEach(e=>{ADJ[e[0]].push(e[1]);ADJ[e[1]].push(e[0]);});
+
+const FACTIONS={
+ cao:{name:"曹操軍",lord:"曹操",color:"#3b6ea5",dark:"#22466b"},
+ liu:{name:"劉備軍",lord:"劉備",color:"#3f9e63",dark:"#256b40"},
+ sun:{name:"孫家軍",lord:"孫權",color:"#c0392b",dark:"#7e241a"},
+ yuan:{name:"袁紹軍",lord:"袁紹",color:"#8e6cc8",dark:"#5c4390"},
+ lv:{name:"呂布軍",lord:"呂布",color:"#d35400",dark:"#8a3600"},
+ dong:{name:"董卓軍",lord:"董卓",color:"#6e5636",dark:"#473620"},
+ zhangjiao:{name:"黃巾軍",lord:"張角",color:"#d4ac0d",dark:"#8f7408"},
+ liubiao:{name:"劉表軍",lord:"劉表",color:"#5d8a8a",dark:"#3a5c5c"},
+ liuzhang:{name:"劉璋軍",lord:"劉璋",color:"#7d9b4e",dark:"#50662f"},
+ mateng:{name:"馬騰軍",lord:"馬騰",color:"#a0522d",dark:"#6b3419"},
+ gongsun:{name:"公孫瓚軍",lord:"公孫瓚",color:"#b8c4ce",dark:"#77848f"},
+ yuanshu:{name:"袁術軍",lord:"袁術",color:"#c86a9e",dark:"#8a4068"},
+ kong:{name:"孔融軍",lord:"孔融",color:"#6a9ec8",dark:"#40688a"},
+ tao:{name:"陶謙軍",lord:"陶謙",color:"#8a8a6a",dark:"#5c5c44"},
+ zhanglu:{name:"張魯軍",lord:"張魯",color:"#4e7d7d",dark:"#2f5252"},
+ shixie:{name:"士燮軍",lord:"士燮",color:"#4e9b8a",dark:"#2f6658"},
+ meng:{name:"南蠻軍",lord:"孟獲",color:"#9b4e6a",dark:"#662f44"},
+ han:{name:"漢朝廷",lord:"何進",color:"#a89a7a",dark:"#6e6448"},
+ neutral:{name:"在野",lord:"—",color:"#5a6270",dark:"#3a4048"}
+};
+/* 武將: 姓名,勢力,統,武,智,政,魅,特技,特技類別 */
+const GENERALS=[
+["曹操","cao",96,72,91,94,96,"魏武之強","cav"],["夏侯惇","cao",82,90,60,70,72,"盲夏侯","inf"],["夏侯淵","cao",84,89,62,58,70,"疾風","cav"],
+["曹仁","cao",86,84,68,66,74,"固守","def"],["曹洪","cao",74,82,52,60,66,"捨身","def"],["許褚","cao",70,96,36,40,68,"虎痴","duel"],
+["典韋","cao",68,97,34,36,62,"惡來","duel"],["張遼","cao",92,92,78,68,84,"威震逍遙津","cav"],["徐晃","cao",88,90,74,66,76,"長驅直入","inf"],
+["張郃","cao",89,89,76,62,74,"巧變","inf"],["于禁","cao",83,79,70,64,68,"嚴整","def"],["樂進","cao",80,84,58,54,64,"先登","siege"],
+["郭嘉","cao",78,20,98,84,82,"鬼才","fire"],["荀彧","cao",72,28,95,98,90,"王佐之才","comm"],["荀攸","cao",74,24,94,88,78,"謀主","fire"],
+["賈詡","cao",76,26,97,86,72,"毒士","fire"],["程昱","cao",80,58,90,82,70,"剛戾","def"],["司馬懿","cao",93,63,96,93,84,"鷹視狼顧","fire"],
+["劉備","liu",78,73,76,78,99,"仁德","order"],["關羽","liu",95,97,75,62,93,"武聖","duel"],["張飛","liu",86,98,55,42,78,"萬人敵","duel"],
+["趙雲","liu",91,96,76,66,88,"一身是膽","cav"],["諸葛亮","liu",98,38,100,95,92,"臥龍","fire"],["龐統","liu",88,34,97,85,76,"鳳雛","fire"],
+["黃忠","liu",87,93,62,52,74,"老當益壯","arch"],["馬超","liu",89,97,52,44,82,"錦馬超","cav"],["魏延","liu",87,90,68,50,62,"狂骨","inf"],
+["法正","liu",82,40,94,80,70,"奇謀","fire"],["徐庶","liu",84,52,93,84,80,"俠義","fire"],["孫乾","liu",52,36,72,78,76,"舌辯","comm"],
+["簡雍","liu",48,30,68,74,78,"簡傲","comm"],["糜竺","liu",46,28,66,86,74,"巨富","comm"],
+["孫權","sun",76,67,80,89,95,"制衡","order"],["孫堅","sun",90,92,68,64,88,"江東猛虎","inf"],["孫策","sun",92,94,70,66,92,"小霸王","cav"],
+["周瑜","sun",96,71,97,86,94,"美周郎","fire"],["魯肅","sun",84,56,93,90,86,"榻上策","comm"],["呂蒙","sun",90,82,88,76,80,"士別三日","inf"],
+["陸遜","sun",93,62,96,88,86,"儒將","fire"],["甘寧","sun",86,94,66,48,76,"錦帆賊","inf"],["太史慈","sun",85,93,66,58,80,"神射","arch"],
+["黃蓋","sun",82,83,70,62,76,"苦肉計","fire"],["程普","sun",80,82,68,66,74,"三世老將","def"],["韓當","sun",78,84,56,52,66,"弓馬熟練","arch"],
+["張昭","sun",68,30,89,94,84,"內事不決問張昭","comm"],["周泰","sun",82,90,52,46,72,"不死身","def"],["凌統","sun",80,88,60,52,74,"國士","inf"],
+["徐盛","sun",84,82,72,60,72,"疑城","def"],["丁奉","sun",83,86,68,58,70,"雪中奮短兵","inf"],
+["袁紹","yuan",74,69,70,72,88,"四世三公","order"],["顏良","yuan",82,93,48,40,66,"河北雙璧","duel"],["文丑","yuan",80,92,46,38,64,"河北雙璧","duel"],
+["田豐","yuan",76,32,93,86,70,"剛直","fire"],["沮授","yuan",78,36,92,88,76,"監軍","comm"],["審配","yuan",72,54,84,80,68,"烈士","def"],
+["高覽","yuan",79,85,56,48,62,"河北四庭柱","inf"],["淳于瓊","yuan",66,76,44,42,56,"烏巢守將","def"],
+["呂布","lv",88,100,38,30,76,"飛將","cav"],["陳宮","lv",76,44,89,78,70,"剛直謀士","fire"],["高順","lv",86,88,62,56,72,"陷陣營","inf"],
+["臧霸","lv",80,86,60,58,68,"泰山賊","inf"],["郝萌","lv",68,78,44,40,54,"反骨","inf"],
+["董卓","dong",78,87,52,48,64,"暴虐","cav"],["李儒","dong",72,30,92,80,58,"毒謀","fire"],["華雄","dong",76,91,42,36,60,"西涼驍將","duel"],
+["李傕","dong",74,82,54,44,56,"西涼鐵騎","cav"],["郭汜","dong",72,80,50,42,54,"西涼鐵騎","cav"],
+["劉表","liubiao",66,48,74,82,84,"八俊","order"],["蔡瑁","liubiao",70,62,64,70,62,"荊州水軍","arch"],["黃祖","liubiao",68,70,52,56,58,"江夏太守","arch"],
+["劉璋","liuzhang",58,42,62,68,76,"暗弱","order"],["張任","liuzhang",82,86,66,58,72,"落鳳坡","arch"],["嚴顏","liuzhang",78,85,60,62,74,"斷頭將軍","def"],
+["馬騰","mateng",82,86,58,62,80,"西涼豪傑","cav"],["韓遂","mateng",76,72,78,68,70,"九曲黃河","cav"],
+["公孫瓚","gongsun",84,86,62,58,78,"白馬義從","cav"],["陶謙","tao",64,52,70,78,82,"徐州牧","order"],["孔融","kong",56,40,78,84,88,"讓梨","comm"],
+["袁術","yuanshu",62,58,60,58,72,"僭號","order"],["紀靈","yuanshu",74,84,50,44,60,"三尖刀","duel"],
+["張魯","zhanglu",64,50,72,80,78,"五斗米道","order"],["張角","zhangjiao",72,42,90,76,88,"大賢良師","fire"],
+["張寶","zhangjiao",68,58,76,60,70,"地公將軍","inf"],["張梁","zhangjiao",70,66,68,54,68,"人公將軍","inf"],
+["孟獲","meng",76,88,48,44,74,"南蠻王","inf"],["祝融","meng",74,90,52,46,80,"火神後裔","arch"],
+["士燮","shixie",62,44,80,88,84,"交州太守","comm"],["何進","han",62,66,48,56,70,"大將軍","inf"],["皇甫嵩","han",88,82,78,74,80,"平黃巾","inf"],
+["朱儁","han",84,78,74,72,76,"平黃巾","inf"],["盧植","han",82,64,86,84,84,"海內大儒","comm"],
+["貂蟬","dong",52,34,88,72,100,"閉月","comm"],["大喬","sun",48,30,74,80,97,"國色","comm"],["小喬","sun",50,36,78,76,97,"天香","comm"],
+["孫尚香","sun",72,84,66,62,90,"弓腰姬","arch"],["黃月英","liu",76,42,96,92,82,"奇才","fire"],["蔡文姬","cao",44,26,90,88,92,"胡笳十八拍","comm"],
+["甄姬","yuan",46,28,82,84,98,"洛神","comm"],["王異","cao",70,76,84,74,80,"奇節","def"],["呂玲綺","lv",74,88,56,48,84,"無雙之女","cav"],
+["馬雲騄","mateng",72,86,58,52,86,"西涼之花","cav"],["張星彩","liu",68,80,64,66,88,"星彩","inf"],["關銀屏","liu",70,87,60,58,86,"虎女","inf"],
+["鮑三娘","liu",66,84,58,54,84,"武娘","inf"]
+];
+const SKILL_DESC={cav:"騎兵戰力+25%",inf:"步兵戰力+20%",arch:"弓兵戰力+25%",fire:"火計成功率大增",duel:"單挑勝率大增",siege:"攻城傷害+30%",def:"守城戰力+25%",comm:"商業/外交效果+",order:"治安回復+、民心安定"};
+
+const SCENARIOS=[
+{id:"s184",name:"黃巾之亂",year:184,desc:"蒼天已死，黃天當立。張角揭竿而起，漢室搖搖欲墜，群雄初露鋒芒。",
+ playable:["cao","liu","sun","yuan","dong","zhangjiao","gongsun","mateng","liubiao","liuzhang"],
+ owners:{ye:"zhangjiao",puyang:"zhangjiao",pingyuan:"liu",chenliu:"cao",luoyang:"han",changan:"dong",jinyang:"yuan",
+  beiping:"gongsun",xiangping:"gongsun",wuwei:"mateng",anding:"mateng",tianshui:"mateng",changsha:"sun",wuling:"sun",
+  xiangyang:"liubiao",jiangxia:"liubiao",jiangling:"liubiao",chengdu:"liuzhang",zitong:"liuzhang",jiangzhou:"liuzhang",
+  hanzhong:"zhanglu",beihai:"kong",xiapi:"tao",guangling:"tao",shouchun:"yuanshu",runan:"yuanshu",jiaozhi:"shixie",
+  nanhai:"shixie",cangwu:"shixie",yunnan:"meng",jianning:"meng",wan:"han",xuchang:"han",linzi:"yuan",qiao:"han",xiaopei:"tao"},
+ lords:{sun:"孫堅",yuan:"袁紹"}},
+{id:"s194",name:"群雄割據",year:194,desc:"董卓已誅，天下無主。袁紹據河北、曹操迎天子在即、呂布奪徐州，鹿死誰手未可知。",
+ playable:["cao","liu","sun","yuan","lv","yuanshu","liubiao","liuzhang","mateng","gongsun"],
+ owners:{chenliu:"cao",xuchang:"cao",puyang:"cao",xiaopei:"liu",xiapi:"lv",jianye:"sun",wu:"sun",kuaiji:"sun",
+  ye:"yuan",pingyuan:"yuan",linzi:"yuan",beiping:"gongsun",xiangping:"gongsun",shouchun:"yuanshu",runan:"yuanshu",qiao:"yuanshu",
+  xiangyang:"liubiao",jiangxia:"liubiao",jiangling:"liubiao",wan:"liubiao",chengdu:"liuzhang",zitong:"liuzhang",jiangzhou:"liuzhang",
+  wuwei:"mateng",tianshui:"mateng",anding:"mateng",hanzhong:"zhanglu",beihai:"kong",guangling:"tao",luoyang:"han",changan:"han",
+  jinyang:"han",jiaozhi:"shixie",nanhai:"shixie",cangwu:"shixie",yunnan:"meng",jianning:"meng",changsha:"liubiao",wuling:"liubiao",
+  lujiang:"yuanshu",chaisang:"sun",yuzhang:"sun",shangyong:"liubiao"},
+ lords:{sun:"孫策"}},
+{id:"s208",name:"赤壁之戰",year:208,desc:"曹操挾天子令諸侯，八十萬大軍南下。孫劉聯盟成形，天下三分之勢在此一舉。",
+ playable:["cao","liu","sun","liubiao","liuzhang","mateng","zhanglu","shixie","meng"],
+ owners:{ye:"cao",beiping:"cao",xiangping:"cao",pingyuan:"cao",linzi:"cao",beihai:"cao",puyang:"cao",chenliu:"cao",
+  xuchang:"cao",luoyang:"cao",changan:"cao",jinyang:"cao",wan:"cao",runan:"cao",qiao:"cao",xiapi:"cao",xiaopei:"cao",
+  shouchun:"cao",guangling:"cao",lujiang:"cao",jiangxia:"liu",changsha:"liu",jianye:"sun",wu:"sun",kuaiji:"sun",
+  chaisang:"sun",yuzhang:"sun",xiangyang:"liubiao",jiangling:"liubiao",wuling:"liubiao",lingling:"liubiao",guiyang:"liubiao",
+  chengdu:"liuzhang",zitong:"liuzhang",jiangzhou:"liuzhang",wuwei:"mateng",tianshui:"mateng",anding:"mateng",
+  hanzhong:"zhanglu",shangyong:"zhanglu",jiaozhi:"shixie",nanhai:"shixie",cangwu:"shixie",yunnan:"meng",jianning:"meng"},
+ lords:{sun:"孫權"}}
+];
+const DIFF={cao:"★★☆ 強勢",liu:"★★★ 挑戰",sun:"★★☆ 強勢",yuan:"★☆☆ 雄厚",lv:"★★★ 挑戰",dong:"★★☆ 強勢",
+zhangjiao:"★★★ 挑戰",gongsun:"★★☆ 邊陲",mateng:"★★☆ 邊陲",liubiao:"★★☆ 富庶",liuzhang:"★☆☆ 安逸",
+yuanshu:"★★☆ 富庶",zhanglu:"★★★ 挑戰",shixie:"★★★ 偏安",meng:"★★★ 挑戰"};
+
+/* ================= 工具 ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+let toastT=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+
+/* ================= 武將頭像（逐人精繪：專屬臉型/眉眼/鬍鬚/冠巾/盔甲/武器） ================= */
+let _ptSeq=0;
+function portrait(g,size){
+  const h=hash(g.name),f=FACTIONS[g.faction]||FACTIONS.neutral,uid="p"+(++_ptSeq);
+  const FEMALE=["貂蟬","大喬","小喬","孫尚香","黃月英","蔡文姬","甄姬","王異","呂玲綺","馬雲騄","張星彩","關銀屏","鮑三娘","祝融"];
+  const female=FEMALE.includes(g.name);
+  const strat=g.stats[2]>=88&&g.stats[1]<62, civil=g.stats[3]>=85&&g.stats[1]<62;
+  /* 逐人設定: fw臉寬 chin下巴Y jaw臉型 skin/sh膚色 brow眉 eye眼 beard鬍 bc鬍色 gear頭飾 cloth衣 c1/c2衣色 trim飾色 weapon武器 age年歲 fur毛領 ears大耳 paint臉紋 */
+  const P={
+   "曹操":{fw:15,chin:65,jaw:"angular",skin:"#e0b183",sh:"#9a683f",brow:"sharp",eye:"phoenix",beard:"point",gear:"futou",cloth:"armor",c1:"#2b3a56",c2:"#0d1320",trim:"#c9a227",weapon:"sword",age:1,fur:1,bg:"#1d2c44"},
+   "劉備":{fw:14.5,chin:66,jaw:"long",skin:"#eec9a2",sh:"#b98a5e",brow:"kind",eye:"kind",beard:"mustache",gear:"crownG",cloth:"robe",c1:"#2e6b46",c2:"#173d2a",trim:"#e8c766",weapon:"twin",ears:1,bg:"#1d3a2a"},
+   "孫權":{fw:15.5,chin:63,jaw:"square",skin:"#e8bd92",sh:"#a87848",brow:"straight",eye:"green",beard:"purple",gear:"crownR",cloth:"armor",c1:"#8a2a20",c2:"#47120c",trim:"#e8c766",weapon:"swordR",bg:"#3d1d18"},
+   "孫堅":{fw:16.5,chin:63,jaw:"square",skin:"#d8a878",sh:"#96683c",brow:"thick",eye:"sharp",beard:"full",gear:"helmetR",cloth:"armor",c1:"#7e2a1e",c2:"#3c130d",trim:"#c9a227",weapon:"spear",age:1},
+   "孫策":{fw:14.5,chin:64,jaw:"slim",skin:"#eec9a2",sh:"#b98a5e",brow:"straight",eye:"sharp",beard:"none",gear:"bandR",cloth:"armor",c1:"#9a3428",c2:"#4a1710",trim:"#e8c766",weapon:"spear"},
+   "袁紹":{fw:16,chin:63,jaw:"round",skin:"#e8c39a",sh:"#b08254",brow:"straight",eye:"phoenix",beard:"full",gear:"crownGold",cloth:"robe",c1:"#5c4390",c2:"#2e2049",trim:"#e8c766",weapon:"sword",age:1},
+   "袁術":{fw:16.5,chin:62,jaw:"round",skin:"#e2b98c",sh:"#a87848",brow:"droop",eye:"half",beard:"mustache",gear:"crownGold",cloth:"robe",c1:"#8a4068",c2:"#471f35",trim:"#e8c766"},
+   "呂布":{fw:15,chin:65,jaw:"angular",skin:"#e8bd92",sh:"#a87848",brow:"sharp",eye:"sharp",beard:"none",gear:"lvbu",cloth:"armor",c1:"#6e1d1d",c2:"#260b0b",trim:"#e8c766",weapon:"halberd",bg:"#3a1414"},
+   "董卓":{fw:21,chin:61,jaw:"fat",skin:"#d8a878",sh:"#96683c",brow:"thick",eye:"small",beard:"full",gear:"crownDark",cloth:"armor",c1:"#5c4630",c2:"#2a1e12",trim:"#c9a227",fur:1,age:1},
+   "張角":{fw:14.5,chin:66,jaw:"long",skin:"#dfb184",sh:"#a87848",brow:"droop",eye:"deep",beard:"long",bc:"#3a2c20",gear:"yellow",cloth:"robe",c1:"#a8871a",c2:"#57460c",trim:"#e8c766",weapon:"staff",age:1,bg:"#3a3414"},
+   "劉表":{fw:15,chin:65,jaw:"long",skin:"#e8c39a",sh:"#b08254",brow:"white",eye:"old",beard:"longwhite",gear:"oldcap",cloth:"robe",c1:"#3a5c5c",c2:"#1d2f2f",trim:"#c9c2b2",age:2},
+   "劉璋":{fw:16,chin:62,jaw:"round",skin:"#ecc9a0",sh:"#b98a5e",brow:"kind",eye:"kind",beard:"mustache",gear:"softcap",cloth:"robe",c1:"#6d8a42",c2:"#36471f",trim:"#e8c766"},
+   "馬騰":{fw:16.5,chin:63,jaw:"square",skin:"#cf9a68",sh:"#8a5c34",brow:"thick",eye:"sharp",beard:"full",bc:"#4a3826",gear:"furcap",cloth:"armor",c1:"#7a4a2c",c2:"#3c2414",trim:"#c9a227",weapon:"spear",fur:1,age:1},
+   "公孫瓚":{fw:15,chin:64,jaw:"angular",skin:"#e8c39a",sh:"#b08254",brow:"straight",eye:"sharp",beard:"short",gear:"helmetW",cloth:"armor",c1:"#aeb9c6",c2:"#5c6875",trim:"#e8c766",weapon:"spear"},
+   "陶謙":{fw:15.5,chin:64,jaw:"long",skin:"#ecc9a0",sh:"#b98a5e",brow:"white",eye:"old",beard:"longwhite",gear:"oldcap",cloth:"robe",c1:"#6a6a4e",c2:"#353524",trim:"#c9c2b2",age:2},
+   "孔融":{fw:14.5,chin:66,jaw:"long",skin:"#ecc9a0",sh:"#b98a5e",brow:"droop",eye:"calm",beard:"long",gear:"scholar",cloth:"robe",c1:"#4a6a8a",c2:"#24364a",trim:"#e8c766",age:1},
+   "張魯":{fw:15.5,chin:64,jaw:"round",skin:"#e8c39a",sh:"#b08254",brow:"droop",eye:"calm",beard:"goatee",gear:"daoist",cloth:"robe",c1:"#3f6b5c",c2:"#1f362d",trim:"#ece4d0",age:1},
+   "士燮":{fw:14.5,chin:65,jaw:"long",skin:"#ecc9a0",sh:"#b98a5e",brow:"white",eye:"old",beard:"longwhite",gear:"scholar",cloth:"robe",c1:"#2f6658",c2:"#17332c",trim:"#e8c766",age:2},
+   "孟獲":{fw:19,chin:62,jaw:"wide",skin:"#b97f52",sh:"#7a4c2a",brow:"wild",eye:"round",beard:"bristle",gear:"barbarian",cloth:"hide",c1:"#7a4a30",c2:"#3a2214",trim:"#c0392b",weapon:"axe",paint:1,bg:"#38202c"},
+   "何進":{fw:18,chin:62,jaw:"fat",skin:"#e2b98c",sh:"#a87848",brow:"thick",eye:"small",beard:"mustache",gear:"crownDark",cloth:"armor",c1:"#6e6448",c2:"#35301f",trim:"#c9a227",age:1},
+   "皇甫嵩":{fw:15.5,chin:64,jaw:"square",skin:"#dfb184",sh:"#a87848",brow:"thick",eye:"sharp",beard:"full",bc:"#5c4a38",gear:"helmet",cloth:"armor",c1:"#5c6875",c2:"#2a3138",trim:"#c9a227",weapon:"spear",age:1},
+   "關羽":{fw:15.5,chin:65,jaw:"long",skin:"#b85438",sh:"#7e3c26",brow:"longthick",eye:"half",beard:"long",bc:"#140d08",gear:"greenScarf",cloth:"robe",c1:"#2e6b46",c2:"#12301f",trim:"#e8c766",weapon:"guandao",age:1,bg:"#17301f"},
+   "張飛":{fw:18.5,chin:62,jaw:"wide",skin:"#96683f",sh:"#5c3a20",brow:"wild",eye:"round",beard:"bristle",bc:"#120c08",gear:"helmetB",cloth:"armor",c1:"#333a44",c2:"#12161c",trim:"#c0392b",weapon:"snake",bg:"#241a12"},
+   "趙雲":{fw:14,chin:64,jaw:"slim",skin:"#f0d2ac",sh:"#c09a6e",brow:"straight",eye:"handsome",beard:"none",gear:"helmetS",cloth:"armor",c1:"#d7dee8",c2:"#7c8a9a",trim:"#c9a227",weapon:"silverSpear",bg:"#24344a"},
+   "諸葛亮":{fw:14,chin:65,jaw:"slim",skin:"#f0d2ac",sh:"#c09a6e",brow:"straight",eye:"calm",beard:"goatee",bc:"#241a12",gear:"zhuge",cloth:"robe",c1:"#e2dbc8",c2:"#8a8474",trim:"#2e4a5c",weapon:"fan",bg:"#2a3440"},
+   "周瑜":{fw:14,chin:64,jaw:"slim",skin:"#f0d2ac",sh:"#c09a6e",brow:"straight",eye:"handsome",beard:"none",gear:"bandR",cloth:"robe",c1:"#ece4d0",c2:"#9a8a6e",trim:"#a93226",weapon:"fan"},
+   "司馬懿":{fw:14.5,chin:66,jaw:"angular",skin:"#dfb184",sh:"#a87848",brow:"sharp",eye:"deep",beard:"goatee",gear:"scholar",cloth:"robe",c1:"#333a4a",c2:"#161a22",trim:"#8d99a8",age:1},
+   "郭嘉":{fw:14,chin:64,jaw:"slim",skin:"#ecc9a0",sh:"#b98a5e",brow:"droop",eye:"calm",beard:"none",gear:"scholar",cloth:"robe",c1:"#3a5c8a",c2:"#1d2f47",trim:"#e8c766"},
+   "龐統":{fw:16,chin:62,jaw:"round",skin:"#d8a878",sh:"#96683c",brow:"droop",eye:"small",beard:"short",gear:"scholar",cloth:"robe",c1:"#5c4a3a",c2:"#2e241a",trim:"#c9a227"},
+   "黃忠":{fw:15.5,chin:64,jaw:"square",skin:"#d8a878",sh:"#96683c",brow:"white",eye:"sharp",beard:"longwhite",gear:"helmet",cloth:"armor",c1:"#4a6b4e",c2:"#24362a",trim:"#c9a227",weapon:"bow",age:2},
+   "馬超":{fw:14.5,chin:64,jaw:"slim",skin:"#f0d2ac",sh:"#c09a6e",brow:"sharp",eye:"sharp",beard:"none",gear:"helmetS",cloth:"armor",c1:"#c8d2de",c2:"#6e7c8c",trim:"#c0392b",weapon:"silverSpear"},
+   "許褚":{fw:19,chin:62,jaw:"fat",skin:"#d8a878",sh:"#96683c",brow:"thick",eye:"small",beard:"full",gear:"helmetB",cloth:"armor",c1:"#4a5566",c2:"#20262f",trim:"#c9a227",weapon:"axe"},
+   "典韋":{fw:19,chin:62,jaw:"wide",skin:"#c98f5f",sh:"#85542c",brow:"wild",eye:"round",beard:"bristle",gear:"helmetB",cloth:"armor",c1:"#3a3f4a",c2:"#191c22",trim:"#8d99a8",weapon:"axe"},
+   "夏侯惇":{fw:15.5,chin:64,jaw:"square",skin:"#dfb184",sh:"#a87848",brow:"thick",eye:"sharp",beard:"short",gear:"helmet",cloth:"armor",c1:"#3b5a7d",c2:"#1d2f42",trim:"#c9a227",weapon:"spear",patch:1},
+   "張遼":{fw:15.5,chin:64,jaw:"square",skin:"#e2b98c",sh:"#a87848",brow:"straight",eye:"sharp",beard:"short",gear:"helmet",cloth:"armor",c1:"#3b6ea5",c2:"#1d3854",trim:"#e8c766",weapon:"spear"},
+   "陸遜":{fw:14,chin:64,jaw:"slim",skin:"#f0d2ac",sh:"#c09a6e",brow:"straight",eye:"calm",beard:"none",gear:"scholar",cloth:"robe",c1:"#7e2a1e",c2:"#3c130d",trim:"#ece4d0",weapon:"fan"},
+   "呂蒙":{fw:15.5,chin:64,jaw:"square",skin:"#e2b98c",sh:"#a87848",brow:"straight",eye:"sharp",beard:"short",gear:"helmetR",cloth:"armor",c1:"#8a3428",c2:"#471a12",trim:"#c9a227",weapon:"spear"},
+   "甘寧":{fw:15.5,chin:64,jaw:"angular",skin:"#cf9a68",sh:"#8a5c34",brow:"sharp",eye:"sharp",beard:"short",gear:"pirate",cloth:"armor",c1:"#6e5636",c2:"#362a18",trim:"#e8c766",weapon:"sword"},
+   "太史慈":{fw:15.5,chin:64,jaw:"square",skin:"#dfb184",sh:"#a87848",brow:"thick",eye:"sharp",beard:"short",gear:"helmetR",cloth:"armor",c1:"#7e3a2a",c2:"#3f1c12",trim:"#c9a227",weapon:"bow"},
+   "魏延":{fw:15,chin:65,jaw:"angular",skin:"#d8a878",sh:"#96683c",brow:"sharp",eye:"deep",beard:"short",gear:"helmet",cloth:"armor",c1:"#3f6b4e",c2:"#1f3627",trim:"#c0392b",weapon:"spear"},
+   "嚴顏":{fw:15.5,chin:64,jaw:"square",skin:"#d8a878",sh:"#96683c",brow:"white",eye:"sharp",beard:"longwhite",gear:"helmet",cloth:"armor",c1:"#5c6875",c2:"#2a3138",trim:"#c9a227",age:2},
+   "張昭":{fw:14.5,chin:66,jaw:"long",skin:"#ecc9a0",sh:"#b98a5e",brow:"white",eye:"old",beard:"longwhite",gear:"scholar",cloth:"robe",c1:"#6e2a20",c2:"#381510",trim:"#ece4d0",age:2},
+   "賈詡":{fw:14.5,chin:65,jaw:"angular",skin:"#dfb184",sh:"#a87848",brow:"droop",eye:"deep",beard:"goatee",gear:"scholar",cloth:"robe",c1:"#2e3a4a",c2:"#141a22",trim:"#8d99a8",age:1},
+   "荀彧":{fw:14,chin:65,jaw:"slim",skin:"#ecc9a0",sh:"#b98a5e",brow:"straight",eye:"calm",beard:"goatee",gear:"scholar",cloth:"robe",c1:"#ece4d0",c2:"#9a8a6e",trim:"#3b6ea5"},
+   "貂蟬":{fw:13.5,chin:64,jaw:"oval",skin:"#f6dcc0",sh:"#c89a76",brow:"arched",eye:"female",beard:"none",gear:"diaochan",cloth:"dress",c1:"#a83a5c",c2:"#571e30",trim:"#e8c766",bg:"#3a1d2c"},
+   "大喬":{fw:13.5,chin:64,jaw:"oval",skin:"#f4d8bc",sh:"#c09a76",brow:"arched",eye:"female",beard:"none",gear:"daqiao",cloth:"dress",c1:"#2e6b7a",c2:"#16363d",trim:"#ece4d0",bg:"#1d3038"},
+   "小喬":{fw:13,chin:63,jaw:"oval",skin:"#f8e0c4",sh:"#c89a76",brow:"arched",eye:"female",beard:"none",gear:"xiaoqiao",cloth:"dress",c1:"#d97a9a",c2:"#7a3a52",trim:"#ece4d0",bg:"#3a2430"},
+   "孫尚香":{fw:13.5,chin:64,jaw:"oval",skin:"#f0d2ac",sh:"#c09a6e",brow:"straightF",eye:"femaleSharp",beard:"none",gear:"shangxiang",cloth:"armorF",c1:"#a93226",c2:"#571a12",trim:"#e8c766",weapon:"bow",bg:"#3a1d18"},
+   "黃月英":{fw:13.5,chin:64,jaw:"oval",skin:"#f4d8bc",sh:"#c09a76",brow:"arched",eye:"female",beard:"none",gear:"yueying",cloth:"dress",c1:"#3f6b5c",c2:"#1f362d",trim:"#e8c766",weapon:"fan"},
+   "蔡文姬":{fw:13.5,chin:64,jaw:"oval",skin:"#f6dcc0",sh:"#c89a76",brow:"arched",eye:"female",beard:"none",gear:"wenji",cloth:"dress",c1:"#5c5a8a",c2:"#2e2c47",trim:"#ece4d0",weapon:"guqin"},
+   "甄姬":{fw:13.5,chin:64,jaw:"oval",skin:"#f8e4cc",sh:"#c89a76",brow:"arched",eye:"female",beard:"none",gear:"zhenji",cloth:"dress",c1:"#4a7fb5",c2:"#243f5c",trim:"#ece4d0",bg:"#1d2c44"},
+   "王異":{fw:13.5,chin:64,jaw:"oval",skin:"#f0d2ac",sh:"#c09a6e",brow:"straightF",eye:"femaleSharp",beard:"none",gear:"ponytail",cloth:"armorF",c1:"#3b5a7d",c2:"#1d2f42",trim:"#c9a227",weapon:"swordR"},
+   "呂玲綺":{fw:13.5,chin:64,jaw:"oval",skin:"#f0d2ac",sh:"#c09a6e",brow:"straightF",eye:"femaleSharp",beard:"none",gear:"ponytailR",cloth:"armorF",c1:"#6e1d1d",c2:"#300d0d",trim:"#e8c766",weapon:"halberd"},
+   "馬雲騄":{fw:13.5,chin:64,jaw:"oval",skin:"#eec9a2",sh:"#b98a5e",brow:"straightF",eye:"femaleSharp",beard:"none",gear:"braid",cloth:"armorF",c1:"#8a5a3a",c2:"#47301d",trim:"#e8c766",weapon:"silverSpear"},
+   "張星彩":{fw:13.5,chin:64,jaw:"oval",skin:"#f4d8bc",sh:"#c09a76",brow:"arched",eye:"female",beard:"none",gear:"daqiao",cloth:"armorF",c1:"#2e6b46",c2:"#173d2a",trim:"#e8c766",weapon:"spear"},
+   "關銀屏":{fw:13.5,chin:64,jaw:"oval",skin:"#f0d2ac",sh:"#c09a6e",brow:"straightF",eye:"femaleSharp",beard:"none",gear:"ponytail",cloth:"armorF",c1:"#2e6b46",c2:"#12301f",trim:"#e8c766",weapon:"guandao"},
+   "鮑三娘":{fw:13,chin:63,jaw:"oval",skin:"#f4d8bc",sh:"#c09a76",brow:"arched",eye:"female",beard:"none",gear:"xiaoqiao",cloth:"armorF",c1:"#7a8a3a",c2:"#3d471d",trim:"#ece4d0",weapon:"swordR"},
+   "祝融":{fw:14,chin:64,jaw:"oval",skin:"#d8a878",sh:"#96683c",brow:"straightF",eye:"femaleSharp",beard:"none",gear:"zhurong",cloth:"hide",c1:"#a83a2a",c2:"#571e14",trim:"#e8c766",weapon:"bow",paint:1}
+  };
+  const dflt={fw:female?13.5:14.5+(h%4)*0.7,chin:63+(h%3),jaw:female?"oval":["angular","square","long","round"][h%4],
+    skin:female?"#f4d8bc":["#e8c39a","#dfb184","#d29e6e","#ecc9a0"][h%4],sh:"#a87848",
+    brow:g.stats[1]>=88?"thick":female?"arched":"straight",eye:female?"female":g.stats[1]>=88?"sharp":"calm",
+    beard:female?"none":g.stats[1]>=90?"full":strat?"goatee":h%3===0?"short":h%3===1?"mustache":"none",
+    gear:female?["daqiao","diaochan","xiaoqiao"][h%3]:(strat||civil)?"scholar":"helmet",
+    cloth:female?"dress":(strat||civil)?"robe":"armor",
+    c1:female?["#8a3a5c","#3a5c8a","#6a3a8a","#2e6b5e"][h%4]:(strat||civil)?f.dark:f.color,c2:"#1a1e26",
+    trim:"#c9a227",weapon:female?"":g.stats[1]>=88?"spear":strat?"fan":"",age:h%5===0?1:0};
+  const c=Object.assign({},dflt,P[g.name]||{});
+  const fw=c.fw,chin=c.chin,bc=c.bc||(c.beard==="longwhite"?"#cfc8b8":c.beard==="purple"?"#4a2e6e":["#1e150e","#2c1e12","#171008"][h%3]);
+  const hair=c.beard==="longwhite"?"#b8b0a0":"#1c120c";
+  function facePath(){
+    const L=50-fw,R=50+fw;
+    if(c.jaw==="fat")return `M${L+2} 26 Q50 16 ${R-2} 26 Q${R+3} 40 ${R+1} 50 Q${R-1} ${chin-2} 50 ${chin+1} Q${L+1} ${chin-2} ${L-1} 50 Q${L-3} 40 ${L+2} 26Z`;
+    if(c.jaw==="wide")return `M${L+3} 25 Q50 15 ${R-3} 25 Q${R+1} 38 ${R} 50 L${R-3} ${chin-3} Q50 ${chin+2} ${L+3} ${chin-3} L${L} 50 Q${L-1} 38 ${L+3} 25Z`;
+    if(c.jaw==="square")return `M${L+2} 25 Q50 15 ${R-2} 25 Q${R} 38 ${R-1} 49 L${R-4} ${chin-4} Q50 ${chin+1} ${L+4} ${chin-4} L${L+1} 49 Q${L} 38 ${L+2} 25Z`;
+    if(c.jaw==="angular")return `M${L+2} 25 Q50 15 ${R-2} 25 Q${R} 37 ${R-2} 47 Q${R-5} ${chin-6} 50 ${chin+1} Q${L+5} ${chin-6} ${L+2} 47 Q${L} 37 ${L+2} 25Z`;
+    if(c.jaw==="long")return `M${L+2} 24 Q50 14 ${R-2} 24 Q${R-1} 40 ${R-3} 52 Q${R-5} ${chin-3} 50 ${chin+1} Q${L+5} ${chin-3} ${L+3} 52 Q${L+1} 40 ${L+2} 24Z`;
+    if(c.jaw==="oval")return `M${L+2} 25 Q50 15 ${R-2} 25 Q${R} 39 ${R-3} 51 Q${R-6} ${chin-4} 50 ${chin+1} Q${L+6} ${chin-4} ${L+3} 51 Q${L} 39 ${L+2} 25Z`;
+    if(c.jaw==="slim")return `M${L+2} 25 Q50 15 ${R-2} 25 Q${R-1} 39 ${R-3} 50 Q${R-5} ${chin-5} 50 ${chin+1} Q${L+5} ${chin-5} ${L+3} 50 Q${L+1} 39 ${L+2} 25Z`;
+    return `M${L+2} 25 Q50 15 ${R-2} 25 Q${R+1} 39 ${R-2} 51 Q${R-4} ${chin-2} 50 ${chin+1} Q${L+4} ${chin-2} ${L+2} 51 Q${L-1} 39 ${L+2} 25Z`;
+  }
+  const fp=facePath();
+  const metal=`url(#mt${uid})`;
+  const WEAP={
+   guandao:`<path d="M85 100 L82 34" stroke="#4a3420" stroke-width="3.6"/><path d="M81 38 Q97 29 88 10 Q79 21 80 36Z" fill="${metal}" stroke="#54687a" stroke-width="1.2"/><path d="M83 30 Q89 24 86 16" fill="none" stroke="#54687a" stroke-width="1.1"/><path d="M82 38 L78 48 L83 46 L84 54 L87 44Z" fill="#a93226"/>`,
+   snake:`<path d="M15 100 L17 34" stroke="#33241a" stroke-width="3.8"/><path d="M17 34 Q11 26 17 20 Q23 14 17 7 Q24 15 20 22 Q26 28 19 35Z" fill="${metal}" stroke="#54687a" stroke-width="1.1"/>`,
+   silverSpear:`<path d="M85 100 L83 30" stroke="#7c8a9a" stroke-width="2.9"/><path d="M83 30 L83 12 L88 25Z" fill="#eef4fa" stroke="#8a94a2"/><path d="M83 31 L75 42 L84 39 L86 48 L88 38Z" fill="#c0392b"/>`,
+   spear:`<path d="M85 100 L83 32" stroke="#5c422a" stroke-width="3.2"/><path d="M83 32 L83 14 L88 27Z" fill="${metal}" stroke="#54687a"/><path d="M83 33 L76 43 L84 41Z" fill="#a93226"/>`,
+   halberd:`<path d="M86 100 L84 28" stroke="#4a2c18" stroke-width="3.4"/><path d="M84 28 L84 11 L88 23Z" fill="${metal}" stroke="#54687a"/><path d="M84 22 Q71 16 69 29 Q78 30 84 27Z M84 22 Q97 16 98 29 Q90 30 84 27Z" fill="${metal}" stroke="#54687a" stroke-width="1.1"/><circle cx="84" cy="31" r="2.4" fill="#c0392b"/>`,
+   sword:`<path d="M15 100 L18 44" stroke="#2a2f3a" stroke-width="3.4"/><path d="M18 44 L19 20 L23 42Z" fill="${metal}" stroke="#54687a"/><rect x="13" y="42" width="11" height="4.4" rx="2" fill="#c9a227"/><circle cx="16" cy="50" r="2.6" fill="#c0392b"/>`,
+   swordR:`<path d="M86 100 L83 46" stroke="#2a2f3a" stroke-width="3.4"/><path d="M83 46 L82 22 L78 44Z" fill="${metal}" stroke="#54687a"/><rect x="77" y="44" width="11" height="4.4" rx="2" fill="#c9a227"/>`,
+   twin:`<path d="M11 88 L27 56 M89 88 L73 56" stroke="#234d33" stroke-width="4.2"/><rect x="21" y="52" width="11" height="4.2" rx="2" fill="#c9a227" transform="rotate(-24 26 54)"/><rect x="68" y="52" width="11" height="4.2" rx="2" fill="#c9a227" transform="rotate(24 74 54)"/><circle cx="29" cy="48" r="2.8" fill="#57c47e" stroke="#234d33"/><circle cx="71" cy="48" r="2.8" fill="#57c47e" stroke="#234d33"/>`,
+   bow:`<path d="M84 32 Q97 54 84 78" fill="none" stroke="#6b4226" stroke-width="3.4"/><path d="M84 32 L84 78" stroke="#e8e2d0" stroke-width="1.2"/><path d="M84 55 L70 55" stroke="#c8b28a" stroke-width="1.6"/><path d="M70 55 L76 51 L75 59Z" fill="${metal}"/>`,
+   axe:`<path d="M15 100 L18 42" stroke="#4a2c18" stroke-width="3.8"/><path d="M18 42 Q6 34 9 20 Q20 26 20 40Z" fill="${metal}" stroke="#54687a" stroke-width="1.2"/>`,
+   staff:`<path d="M85 100 L83 30" stroke="#6b5a2a" stroke-width="3.2"/><rect x="77" y="14" width="12" height="17" rx="2" fill="#ece4d0" stroke="#a89a7a"/><path d="M80 18 L86 18 M83 18 L83 27 M80 24 L86 24" stroke="#a93226" stroke-width="1.4"/>`
+  };
+  const weaponBack=WEAP[c.weapon]||"";
+  let weaponFront="";
+  if(c.weapon==="fan"){
+    let lines="";for(let i=-3;i<=3;i++){const rad=i*15*Math.PI/180;
+      lines+=`<path d="M70 90 L${70+Math.sin(rad)*23} ${88-Math.cos(rad)*23}" stroke="#b8ab8c" stroke-width="1.1"/>`}
+    weaponFront=`<path d="M70 90 L47 71 Q50 60 70 59 Q90 60 93 71Z" fill="#f2ecdc" stroke="#b8ab8c" stroke-width="1.3"/>${lines}<path d="M70 90 L66 100" stroke="#8a6d3a" stroke-width="3.6"/>`;
+  }
+  if(c.weapon==="guqin")weaponFront=`<g transform="translate(50,93) rotate(-4)"><rect x="-26" y="-5" width="52" height="10" rx="5" fill="#4a2e1a" stroke="#2a1a0e"/><path d="M-23 -2 L23 -2 M-23 1 L23 1 M-23 4 L23 4" stroke="#e8c766" stroke-width=".9"/><circle cx="-14" cy="1" r="1.6" fill="#ece4d0"/><circle cx="8" cy="1" r="1.6" fill="#ece4d0"/></g>`;
+  const bodyPath=`M6 100 C8 81 22 71 37 68 L50 77 L63 68 C78 71 92 81 94 100Z`;
+  let scales="";
+  if(c.cloth==="armor"||c.cloth==="armorF"||c.cloth==="hide"){
+    for(let r=0;r<3;r++){const y=86+r*6;
+      scales+=`<path d="M10 ${y} Q50 ${y-7} 90 ${y}" fill="none" stroke="#00000040" stroke-width="2.4"/><path d="M10 ${y-2} Q50 ${y-9} 90 ${y-2}" fill="none" stroke="#ffffff22" stroke-width="1.1"/>`}
+  }
+  const pauldrons=(c.cloth==="armor"||c.cloth==="armorF")?
+    `<g><path d="M9 87 Q13 71 34 67 L39 75 Q24 77 16 89Z" fill="${c.c2}" stroke="#0b0e13" stroke-width="1.4"/>
+     <path d="M91 87 Q87 71 66 67 L61 75 Q76 77 84 89Z" fill="${c.c2}" stroke="#0b0e13" stroke-width="1.4"/>
+     <path d="M14 82 Q20 72 34 70 M86 82 Q80 72 66 70" fill="none" stroke="${c.trim}" stroke-width="1.9"/>
+     <path d="M17 86 Q23 77 35 75 M83 86 Q77 77 65 75" fill="none" stroke="#ffffff2a" stroke-width="1.2"/></g>`:"";
+  const fur=c.fur?`<path d="M33 69 Q38 62 43 68 Q47 61 50 67 Q53 61 57 68 Q62 62 67 69 Q64 77 50 79 Q36 77 33 69Z" fill="#4a3a2a"/><path d="M37 70 Q40 66 43 70 M47 69 Q50 65 53 69 M57 70 Q60 66 63 70" stroke="#7a6248" stroke-width="1.6" fill="none"/>`:"";
+  let collar="";
+  if(c.cloth==="robe")collar=`<path d="M37 68 L50 88 L63 68 L56 66 L50 77 L44 66Z" fill="#ece4d0"/><path d="M37 68 L50 88 L63 68" fill="none" stroke="${c.trim}" stroke-width="2.4"/><path d="M40 71 L50 86 L60 71" fill="none" stroke="#00000033" stroke-width="1.4"/><path d="M50 88 L50 100" stroke="#00000044" stroke-width="2.2"/><path d="M22 96 Q34 86 44 90 M78 96 Q66 86 56 90" fill="none" stroke="${c.trim}" stroke-width="1.6" opacity=".8"/>`;
+  else if(c.cloth==="dress")collar=`<path d="M38 68 L50 84 L62 68 L55 66 L50 74 L45 66Z" fill="#f2e8d8"/><path d="M38 68 L50 84 L62 68" fill="none" stroke="${c.trim}" stroke-width="2.2"/><path d="M30 100 Q38 88 50 90 Q62 88 70 100" fill="none" stroke="${c.trim}" stroke-width="2"/><circle cx="50" cy="90" r="3" fill="${c.trim}"/><path d="M50 90 L42 97 M50 90 L58 97" stroke="${c.trim}" stroke-width="2.4"/><circle cx="34" cy="84" r="2" fill="#ffffff55"/><circle cx="66" cy="84" r="2" fill="#ffffff55"/>`;
+  else collar=`<path d="M39 67 L50 79 L61 67 L55 65 L50 71 L45 65Z" fill="${c.trim}" stroke="#00000055"/><circle cx="50" cy="83" r="4.6" fill="url(#gd${uid})" stroke="#7a5f10" stroke-width="1.2"/><path d="M47 83 Q50 80 53 83 Q50 86 47 83Z" fill="#7a5f10"/>`;
+  const ex=fw*0.47,ey=44.5;
+  function browOne(side){
+    const x1=50+side*(ex-4.6),x2=50+side*(ex+4.8),st=c.brow;
+    if(st==="arched")return `<path d="M${x1} 39.6 Q${50+side*ex} 36.6 ${x2} 38.8" fill="none" stroke="#2a1a12" stroke-width="1.9" stroke-linecap="round"/>`;
+    if(st==="straightF")return `<path d="M${x1} 39.2 L${x2} 37.8" stroke="#2a1a12" stroke-width="2.2" stroke-linecap="round"/>`;
+    if(st==="kind")return `<path d="M${x1} 38.6 Q${50+side*ex} 37.4 ${x2} 39.8" fill="none" stroke="#2c1e12" stroke-width="2.6" stroke-linecap="round"/>`;
+    if(st==="droop")return `<path d="M${x1} 38.2 Q${50+side*ex} 37.8 ${x2} 40.4" fill="none" stroke="${c.age?"#5c4a38":"#2c1e12"}" stroke-width="2.6" stroke-linecap="round"/>`;
+    if(st==="white")return `<path d="M${x1} 39 Q${50+side*ex} 37.6 ${x2} 40" fill="none" stroke="#d8d2c2" stroke-width="3" stroke-linecap="round"/>`;
+    if(st==="wild")return `<path d="M${x1} 40.4 L${50+side*(ex-1)} 36.8 L${50+side*(ex+1.6)} 39.4 L${x2} 36.4" fill="none" stroke="#120c08" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(st==="longthick")return `<path d="M${x1-side*1.4} 39.8 Q${50+side*ex} 36.8 ${x2+side*1.8} 38.6" fill="none" stroke="#1a120b" stroke-width="3.2" stroke-linecap="round"/>`;
+    if(st==="sharp")return `<path d="M${x1} 40.6 L${x2} 36.9" stroke="#1a120b" stroke-width="3.1" stroke-linecap="round"/>`;
+    if(st==="thick")return `<path d="M${x1} 39.8 Q${50+side*ex} 37.2 ${x2} 38.6" fill="none" stroke="#1e150e" stroke-width="3.4" stroke-linecap="round"/>`;
+    return `<path d="M${x1} 39.4 Q${50+side*ex} 37.6 ${x2} 38.4" fill="none" stroke="#241a12" stroke-width="2.8" stroke-linecap="round"/>`;
+  }
+  function eyeOne(side){
+    const cx=50+side*ex,st=c.eye,iris=st==="green"?"#2e8a72":"#2a1a0e";
+    if(st==="round")return `<circle cx="${cx}" cy="${ey}" r="3.9" fill="#f6efe0" stroke="#2a1a10" stroke-width="1.3"/><circle cx="${cx}" cy="${ey}" r="1.9" fill="#160e08"/><circle cx="${cx-0.8}" cy="${ey-0.9}" r="0.7" fill="#fff"/><path d="M${cx-4.2} ${ey-3.4} Q${cx} ${ey-5.6} ${cx+4.2} ${ey-3.4}" fill="none" stroke="#2a1a10" stroke-width="1.7"/>`;
+    if(st==="female"||st==="femaleSharp"){
+      const tilt=st==="femaleSharp"?side*-1.1:side*0.4;
+      return `<path d="M${cx-4.4} ${ey+0.4} Q${cx} ${ey-3.6+tilt} ${cx+4.4} ${ey+0.4} Q${cx} ${ey+2.8} ${cx-4.4} ${ey+0.4}Z" fill="#fffaf2"/>
+       <circle cx="${cx}" cy="${ey}" r="2.3" fill="#3a2012"/><circle cx="${cx}" cy="${ey}" r="1.1" fill="#120806"/><circle cx="${cx-0.9}" cy="${ey-1}" r="0.75" fill="#fff"/>
+       <path d="M${cx-4.6} ${ey+0.2} Q${cx} ${ey-4+tilt} ${cx+4.8} ${ey-0.4+tilt}" fill="none" stroke="#1a0e12" stroke-width="1.9" stroke-linecap="round"/>
+       <path d="M${cx+side*4.4} ${ey-0.4+tilt} l${side*1.8} -1.2 M${cx-3.8} ${ey-2.6} Q${cx} ${ey-5.2} ${cx+3.8} ${ey-2.8}" fill="none" stroke="#1a0e12" stroke-width="1.2" stroke-linecap="round"/>`;
+    }
+    const narrow=(st==="phoenix"||st==="sharp"||st==="deep")?1.7:st==="small"?1.6:2.2;
+    const slant=st==="phoenix"?side*-1.3:st==="kind"?side*1.1:st==="sharp"?side*-0.8:0;
+    const lid=st==="half"||st==="old"?1.6:0;
+    return `<path d="M${cx-4.2} ${ey+0.5} Q${cx} ${ey-narrow+slant*0.4} ${cx+4.2} ${ey+0.5+slant} Q${cx} ${ey+narrow+0.6} ${cx-4.2} ${ey+0.5}Z" fill="#f4ead8"/>
+     <circle cx="${cx}" cy="${ey+lid*0.35}" r="${st==="small"?1.5:1.95}" fill="${iris}"/><circle cx="${cx}" cy="${ey+lid*0.35}" r="0.85" fill="#0e0804"/><circle cx="${cx-0.8}" cy="${ey-0.7+lid*0.35}" r="0.6" fill="#fff"/>
+     <path d="M${cx-4.4} ${ey+0.2} Q${cx} ${ey-narrow-1+slant*0.4} ${cx+4.4} ${ey+0.2+slant}" fill="none" stroke="#241610" stroke-width="${st==="half"?2.3:1.7}" stroke-linecap="round"/>
+     ${lid?`<path d="M${cx-4.2} ${ey-0.6} Q${cx} ${ey+0.7} ${cx+4.2} ${ey-0.6+slant}" fill="${c.skin}" opacity=".85"/>`:""}
+     ${c.age?`<path d="M${cx-side*4.6} ${ey+1.6} l${-side*2} 1 M${cx-3.4} ${ey+3.4} Q${cx} ${ey+4.4} ${cx+3.4} ${ey+3.4}" fill="none" stroke="${c.sh}" stroke-width="0.9" opacity=".8"/>`:""}`;
+  }
+  const noseW=c.jaw==="wide"||c.jaw==="fat"?3.4:female?2:2.7;
+  const nose=`<path d="M50 46.5 L${50-noseW*0.55} 53.4 Q50 55.4 ${50+noseW} 53.6" fill="none" stroke="${c.sh}" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M${50-noseW} 53.8 Q50 56.2 ${50+noseW} 53.8" fill="none" stroke="${c.sh}" stroke-width="1.3" opacity=".75"/>
+    <ellipse cx="${50-noseW*0.62}" cy="54.2" rx="0.95" ry="0.65" fill="${c.sh}"/><ellipse cx="${50+noseW*0.62}" cy="54.2" rx="0.95" ry="0.65" fill="${c.sh}"/>
+    <path d="M48.6 47 Q48.2 51 47.8 53" stroke="#ffffff40" stroke-width="1.3" fill="none"/>`;
+  let mouth="";
+  if(female)mouth=`<path d="M44.8 57.6 Q47.6 55.7 50 57 Q52.4 55.7 55.2 57.6 Q52.8 60.8 50 60.9 Q47.2 60.8 44.8 57.6Z" fill="#c23a54"/><path d="M45.4 57.7 Q50 59 54.6 57.7" stroke="#7e1e32" stroke-width="1" fill="none"/><ellipse cx="50" cy="59.4" rx="2.6" ry="0.9" fill="#e88aa0" opacity=".8"/>`;
+  else if(g.name==="曹操")mouth=`<path d="M44.6 58.4 Q50 59.6 55.8 57.4" fill="none" stroke="#7a4632" stroke-width="2.1" stroke-linecap="round"/><path d="M47 60.4 Q50.5 61.4 54 60" fill="none" stroke="${c.sh}" stroke-width="1.2"/>`;
+  else if(g.name==="張飛"||g.name==="孟獲")mouth=`<path d="M43.8 57.8 Q50 56.4 56.2 57.8 L55 60.8 Q50 62.2 45 60.8Z" fill="#5c2418"/><path d="M45.2 58.2 L54.8 58.2 L54.4 60 L45.6 60Z" fill="#f2ead8"/>`;
+  else mouth=`<path d="M45 58 Q50 ${c.eye==="kind"?60:59.2} 55 58" fill="none" stroke="#8a5040" stroke-width="2.1" stroke-linecap="round"/><path d="M46.8 60.2 Q50 61.2 53.2 60.2" fill="none" stroke="${c.sh}" stroke-width="1.1"/>`;
+  const wrinkles=c.age?`<path d="M41 34.6 Q50 33.4 59 34.6 ${c.age>1?"M42.5 31.8 Q50 30.8 57.5 31.8":""}" fill="none" stroke="${c.sh}" stroke-width="0.95" opacity=".65"/>
+    <path d="M42.5 53 Q41.6 57 43.4 59.6 M57.5 53 Q58.4 57 56.6 59.6" fill="none" stroke="${c.sh}" stroke-width="1" opacity=".7"/>`:"";
+  const paint=c.paint?`<path d="M${50-fw+2} 50 L${50-fw+7} 53 M${50+fw-2} 50 L${50+fw-7} 53 M${50-fw+3} 54.5 L${50-fw+7.5} 57 M${50+fw-3} 54.5 L${50+fw-7.5} 57" stroke="#a93226" stroke-width="1.9" stroke-linecap="round"/>`:"";
+  function strands(x0,x1,y0,y1,n,col,w){
+    let s="";for(let i=0;i<n;i++){const t=n===1?0.5:i/(n-1),x=x0+(x1-x0)*t,
+      sway=Math.sin(i*2.7+h)*1.6,end=y1-Math.abs(t-0.5)*(y1-y0)*0.55;
+      s+=`<path d="M${x} ${y0+Math.abs(t-0.5)*4} Q${x+sway} ${(y0+end)/2} ${x+sway*0.4} ${end}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${0.5+((i*37)%10)/22}"/>`}
+    return s;
+  }
+  const mustache=(col,big)=>`<path d="M50 56.6 Q${50-(big?9:7)} 54.8 ${50-(big?10.5:8)} 58.6 Q${50-(big?6:4.6)} 60.6 50 58.8 Q${50+(big?6:4.6)} 60.6 ${50+(big?10.5:8)} 58.6 Q${50+(big?9:7)} 54.8 50 56.6Z" fill="${col}"/>`;
+  let beard="";
+  const bt=c.beard;
+  if(bt==="long"||bt==="longwhite"){
+    const len=g.name==="關羽"?99:94;
+    beard=`<path d="M${50-fw+1} 47 Q${50-fw+2} 72 ${50-fw*0.55} 86 Q50 ${len+2} ${50+fw*0.55} 86 Q${50+fw-2} 72 ${50+fw-1} 47 Q${50+fw-6} 57 50 57.5 Q${50-fw+6} 57 ${50-fw+1} 47Z" fill="${bc}"/>
+     ${strands(50-fw*0.62,50+fw*0.62,60,len,13,bt==="longwhite"?"#a89f8c":"#3d2c1c",1.5)}
+     ${strands(50-fw*0.4,50+fw*0.4,62,len-4,7,bt==="longwhite"?"#ece6d6":"#5c4630",1.1)}${mustache(bc,true)}`;
+  }else if(bt==="full"||bt==="purple"){
+    beard=`<path d="M${50-fw+0.5} 46 Q${50-fw+1.5} 70 50 79 Q${50+fw-1.5} 70 ${50+fw-0.5} 46 Q${50+fw-6} 56.5 50 57 Q${50-fw+6} 56.5 ${50-fw+0.5} 46Z" fill="${bc}"/>
+     ${strands(50-fw*0.66,50+fw*0.66,59,77,11,bt==="purple"?"#7a5aa8":"#453322",1.5)}${mustache(bc,true)}`;
+  }else if(bt==="bristle"){
+    let pts="";for(let i=0;i<=14;i++){const t=i/14,x=(50-fw+1)+(2*fw-2)*t,
+      y=52+Math.sin(t*Math.PI)*17+(i%2?3.4:-1);pts+=`${i?"L":"M"}${x.toFixed(1)} ${y.toFixed(1)} `}
+    beard=`<path d="M${50-fw+0.5} 44 ${pts.slice(1)} L${50+fw-0.5} 44 Q${50+fw-6} 55 50 55.6 Q${50-fw+6} 55 ${50-fw+0.5} 44Z" fill="${bc}"/>
+     ${strands(50-fw*0.7,50+fw*0.7,56,71,12,"#3d2c1c",1.7)}${mustache(bc,true)}`;
+  }else if(bt==="point"){
+    beard=`<path d="M42.5 57 Q43 70 50 78 Q57 70 57.5 57 Q50 61 42.5 57Z" fill="${bc}"/>
+     ${strands(45,55,60,76,7,"#453322",1.4)}${mustache(bc,false)}
+     <path d="M${50-fw+2} 48 Q${50-fw+3} 58 44 61 M${50+fw-2} 48 Q${50+fw-3} 58 56 61" fill="none" stroke="${bc}" stroke-width="3"/>`;
+  }else if(bt==="goatee"){
+    beard=`<path d="M43.5 57.5 Q44 71 50 79 Q56 71 56.5 57.5 Q50 61.5 43.5 57.5Z" fill="${bc}"/>
+     ${strands(46,54,61,77,6,"#453322",1.3)}${mustache(bc,false)}`;
+  }else if(bt==="short"){
+    beard=`<path d="M${50-fw+2} 48 Q${50-fw+3} ${chin+3} 50 ${chin+6} Q${50+fw-3} ${chin+3} ${50+fw-2} 48 Q${50+fw-6} 56.5 50 57 Q${50-fw+6} 56.5 ${50-fw+2} 48Z" fill="${bc}" opacity=".94"/>
+     ${strands(50-fw*0.6,50+fw*0.6,58,chin+4,9,"#453322",1.3)}${mustache(bc,false)}`;
+  }else if(bt==="mustache"){
+    beard=mustache(bc,false)+`<path d="M46.5 61.5 Q50 66 53.5 61.5 Q50 63.4 46.5 61.5Z" fill="${bc}" opacity=".85"/>`;
+  }
+  const L=50-fw,R=50+fw;
+  const helmet=(c1,c2,plume,plumeCol)=>`
+    <path d="M${L-3.5} 41 Q${L-4} 15 50 13.5 Q${R+4} 15 ${R+3.5} 41 L${R-2.5} 43 Q${R-2.5} 25 50 23.5 Q${L+2.5} 25 ${L+2.5} 43Z" fill="${c1}" stroke="${c2}" stroke-width="1.6"/>
+    <path d="M${L-3.5} 41 L${L-6} 59 Q${L-1} 64 ${L+2.5} 58 L${L+2.5} 43Z M${R+3.5} 41 L${R+6} 59 Q${R+1} 64 ${R-2.5} 58 L${R-2.5} 43Z" fill="${c2}"/>
+    <path d="M${L} 29 Q50 21.5 ${R} 29" fill="none" stroke="${c.trim}" stroke-width="2.2"/>
+    <path d="M${L+3} 35.5 Q50 29 ${R-3} 35.5" fill="none" stroke="#00000055" stroke-width="1.6"/>
+    <path d="M42 16 Q44 24 43 31 M58 16 Q56 24 57 31" fill="none" stroke="#ffffff38" stroke-width="1.6"/>
+    <circle cx="50" cy="26.5" r="2.7" fill="url(#gd${uid})" stroke="#7a5f10"/>
+    ${plume?`<path d="M49 14 Q53 2.5 66 2 Q57 6.5 54.5 14.5Z" fill="${plumeCol}"/><path d="M51 13 Q56 6 63 4.5" fill="none" stroke="#00000033" stroke-width="1.2"/>`:""}`;
+  const capBase=(c1,c2)=>`
+    <path d="M${L-1.5} 38 Q${L-1.5} 15 50 14 Q${R+1.5} 15 ${R+1.5} 38 L${R-3.5} 40.5 Q50 33.5 ${L+3.5} 40.5Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>
+    <path d="M${L+3} 36.5 Q50 30.5 ${R-3} 36.5" fill="none" stroke="${c.trim}" stroke-width="1.8"/>
+    <path d="M41 17 Q42 26 41.5 33 M59 17 Q58 26 58.5 33" fill="none" stroke="#ffffff2e" stroke-width="1.5"/>`;
+  let gear="",backHair="";
+  const gt=c.gear;
+  if(female){
+    backHair=`<path d="M${L-4} 40 Q${L-7} 72 ${L-2} 94 L${L+6} 94 Q${L+2} 66 ${L+2} 44Z M${R+4} 40 Q${R+7} 72 ${R+2} 94 L${R-6} 94 Q${R-2} 66 ${R-2} 44Z" fill="${hair}"/>
+      <path d="M${L-2} 48 Q${L-3.5} 72 ${L} 90 M${R+2} 48 Q${R+3.5} 72 ${R} 90" stroke="#4a3424" stroke-width="1.6" fill="none"/>`;
+    const frontHair=`<path d="M${L-2.5} 46 Q${L-4} 18 50 17 Q${R+4} 18 ${R+2.5} 46 L${R-3} 42 Q${R-3.5} 26 50 24.5 Q${L+3.5} 26 ${L+3} 42Z" fill="${hair}"/>
+      <path d="M50 18.5 Q42 21 38.5 29 M50 18.5 Q58 21 61.5 29 M44 19.5 Q38 24 36.5 33 M56 19.5 Q62 24 63.5 33" fill="none" stroke="#5c4230" stroke-width="1.4"/>`;
+    if(gt==="diaochan")gear=frontHair+`<ellipse cx="50" cy="13.5" rx="10.5" ry="7.5" fill="${hair}"/><path d="M42 10 Q50 6.5 58 10" stroke="#5c4230" stroke-width="1.5" fill="none"/>
+      <path d="M36 9 L63 16" stroke="url(#gd${uid})" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M63 16 L63 27 M59 15 L59 24" stroke="#e8c766" stroke-width="1.3"/><circle cx="63" cy="29" r="2.6" fill="#c0395c"/><circle cx="59" cy="26" r="2" fill="#7fb2d9"/><circle cx="35" cy="9" r="2.8" fill="#e8c766"/>
+      <circle cx="50" cy="32.5" r="1.7" fill="#c0395c"/>`;
+    else if(gt==="daqiao")gear=frontHair+`<ellipse cx="65" cy="13" rx="7" ry="5.4" fill="${hair}"/>
+      <path d="M57 12 L70 20" stroke="url(#gd${uid})" stroke-width="2.2" stroke-linecap="round"/><circle cx="70.5" cy="20.5" r="2.4" fill="#f2ecdc"/><circle cx="66" cy="13" r="1.9" fill="#f2ecdc"/><circle cx="60" cy="10.5" r="1.6" fill="#f2ecdc"/>`;
+    else if(gt==="xiaoqiao")gear=frontHair+`<circle cx="36.5" cy="15" r="7" fill="${hair}"/><circle cx="63.5" cy="15" r="7" fill="${hair}"/>
+      <path d="M32 11 Q36.5 8 41 11 M59 11 Q63.5 8 68 11" stroke="#5c4230" stroke-width="1.4" fill="none"/>
+      <g fill="#e88aa0"><circle cx="36.5" cy="13" r="2.5"/><circle cx="33.5" cy="16" r="2"/><circle cx="39.5" cy="16" r="2"/><circle cx="63.5" cy="13" r="2.5"/><circle cx="60.5" cy="16" r="2"/><circle cx="66.5" cy="16" r="2"/></g>
+      <circle cx="36.5" cy="15" r="1.4" fill="#e8c766"/><circle cx="63.5" cy="15" r="1.4" fill="#e8c766"/>`;
+    else if(gt==="shangxiang"||gt==="ponytail"||gt==="ponytailR"){
+      const band=gt==="ponytail"?"#2e6b46":"#c0392b";
+      backHair+=`<path d="M58 12 Q76 20 74 48 Q73 70 66 84 Q70 56 63 34 Q59 20 54 15Z" fill="${hair}"/><path d="M63 22 Q70 42 67 74" stroke="#5c4230" stroke-width="1.6" fill="none"/>`;
+      gear=frontHair+`<ellipse cx="55" cy="12.5" rx="7.5" ry="6" fill="${hair}"/><path d="M48.5 10.5 Q55 7.5 61.5 10.5 L61 14.5 Q55 12 49 14.5Z" fill="${band}"/>
+       <circle cx="55" cy="9" r="2.6" fill="url(#gd${uid})"/>${gt==="ponytailR"?`<path d="M44 12 Q34 4 26 6 Q35 10 41 15Z" fill="#c0392b"/>`:""}`;
+    }
+    else if(gt==="braid"){
+      gear=frontHair+`<ellipse cx="50" cy="13.5" rx="9.5" ry="7" fill="${hair}"/><path d="M38 10 L62 17" stroke="url(#gd${uid})" stroke-width="2.3" stroke-linecap="round"/><circle cx="63" cy="17.5" r="2.5" fill="#c0392b"/>`;
+      backHair+=`<g fill="${hair}"><ellipse cx="68" cy="52" rx="4.6" ry="6"/><ellipse cx="66" cy="63" rx="4.4" ry="6"/><ellipse cx="68" cy="74" rx="4.2" ry="6"/><ellipse cx="66" cy="85" rx="3.8" ry="5.4"/></g><path d="M66 90 L63 97 L69 97Z" fill="#c0392b"/>`;
+    }
+    else if(gt==="zhurong")gear=`<path d="M${L-3} 48 Q${L-6} 16 50 15 Q${R+6} 16 ${R+3} 48 L${R-3} 42 Q${R-3} 25 50 23.5 Q${L+3} 25 ${L+3} 42Z" fill="#2c1a10"/>
+      <path d="M40 17 Q32 4 22 3 Q33 9 37 18Z M60 17 Q68 4 78 3 Q67 9 63 18Z" fill="#c0392b"/><circle cx="50" cy="24" r="3" fill="url(#gd${uid})"/>
+      <path d="M${L} 34 Q50 27 ${R} 34" fill="none" stroke="#e8c766" stroke-width="2.2"/>`;
+    else gear=frontHair+`<ellipse cx="50" cy="13.5" rx="10" ry="7.2" fill="${hair}"/>
+      <path d="M37 10 L63 17" stroke="url(#gd${uid})" stroke-width="2.4" stroke-linecap="round"/><circle cx="64" cy="17.5" r="2.7" fill="#3f9e8a"/><circle cx="36" cy="10" r="2.2" fill="#e8c766"/>`;
+    gear+=`<circle cx="${L-1}" cy="52" r="2.1" fill="url(#gd${uid})"/><circle cx="${R+1}" cy="52" r="2.1" fill="url(#gd${uid})"/>
+      <path d="M42 68 Q50 73 58 68" fill="none" stroke="#e8c766" stroke-width="1.7"/><circle cx="50" cy="71.5" r="2" fill="#c0395c"/>`;
+  }
+  else if(gt==="lvbu")gear=`
+    <path d="M43 15 Q30 2 17 4 Q29 9 38 19Z M57 15 Q70 2 83 4 Q71 9 62 19Z" fill="#d8b13a" stroke="#8a6d1a" stroke-width="1.2"/>
+    <path d="M41 15 Q30 7 21 7 M59 15 Q70 7 79 7" fill="none" stroke="#8a6d1a" stroke-width="1.2"/>
+    <ellipse cx="22" cy="6.5" rx="3.4" ry="2.4" fill="#2e6b7a" transform="rotate(-14 22 6.5)"/><ellipse cx="78" cy="6.5" rx="3.4" ry="2.4" fill="#2e6b7a" transform="rotate(14 78 6.5)"/>
+    ${helmet("#4a4f5a","#22252c",false)}
+    <circle cx="50" cy="20" r="3.4" fill="#c0392b" stroke="#7a1a10" stroke-width="1.2"/>`;
+  else if(gt==="zhuge")gear=`
+    <path d="M${L-2} 39 Q${L-2} 14 50 13 Q${R+2} 14 ${R+2} 39 L${R-3.5} 41.5 Q50 34 ${L+3.5} 41.5Z" fill="#2e4a5c" stroke="#14242e" stroke-width="1.6"/>
+    <path d="M${L+2} 35 Q50 28.5 ${R-2} 35 M${L+4} 30 Q50 24 ${R-4} 30" fill="none" stroke="#5c7a8c" stroke-width="1.6"/>
+    <path d="M${L-2} 36 L${L-10} 50 L${L-5} 53 L${L+1} 42Z M${R+2} 36 L${R+10} 50 L${R+5} 53 L${R-1} 42Z" fill="#243c4a"/>
+    <rect x="45" y="9" width="10" height="7" rx="3" fill="#2e4a5c" stroke="#14242e"/>`;
+  else if(gt==="greenScarf")gear=`
+    <path d="M${L-2} 39 Q${L-2} 14 50 13.5 Q${R+2} 14 ${R+2} 39 L${R-3.5} 41.5 Q50 34 ${L+3.5} 41.5Z" fill="#1f4d33" stroke="#0f2a1b" stroke-width="1.6"/>
+    <path d="M${L+2} 35 Q50 28.5 ${R-2} 35" fill="none" stroke="#e8c766" stroke-width="1.9"/>
+    <circle cx="50" cy="15" r="4" fill="#2e6b46" stroke="#0f2a1b"/><path d="M53 13 Q60 8 64 11 Q58 14 54 17Z" fill="#2e6b46"/>`;
+  else if(gt==="yellow")gear=`
+    <path d="M${L-2.5} 39 Q${L-2.5} 14 50 13 Q${R+2.5} 14 ${R+2.5} 39 L${R-3.5} 41.5 Q50 34 ${L+3.5} 41.5Z" fill="#d4ac0d" stroke="#8f7408" stroke-width="1.6"/>
+    <path d="M${L+2} 34 Q50 27.5 ${R-2} 34 M${L+4} 28.5 Q50 23 ${R-4} 28.5" fill="none" stroke="#8f7408" stroke-width="1.8"/>
+    <path d="M${R-2} 34 L${R+6} 60 L${R} 63 L${R-5} 41Z" fill="#b8912a"/>
+    <rect x="45.5" y="24" width="9" height="12" rx="1.5" fill="#ece4d0" stroke="#a89a7a"/><path d="M47.5 27.5 L52.5 27.5 M50 27.5 L50 33.5 M47.8 31 L52.2 31" stroke="#a93226" stroke-width="1.2"/>`;
+  else if(gt==="barbarian")gear=`
+    <path d="M${L-1} 36 Q50 20 ${R+1} 36 L${R-2} 40 Q50 29 ${L+2} 40Z" fill="#1c120c"/>
+    <path d="M42 26 Q30 8 18 5 Q34 9 45 20Z M58 26 Q70 8 82 5 Q66 9 55 20Z" fill="#c8b28a" stroke="#7a6248" stroke-width="1.3"/><path d="M38 18 Q30 11 23 9 M62 18 Q70 11 77 9" fill="none" stroke="#a93226" stroke-width="2.2"/>
+    <path d="M${L} 34.5 Q50 27.5 ${R} 34.5" fill="none" stroke="#e8c766" stroke-width="2.4"/><circle cx="50" cy="29.5" r="3" fill="url(#gd${uid})"/>`;
+  else if(gt==="futou")gear=capBase("#1d2330","#0c0f16")+`
+    <path d="M38 15 Q28 10 22 15 Q30 19 37 20Z M62 15 Q72 10 78 15 Q70 19 63 20Z" fill="#1d2330" stroke="#0c0f16"/>
+    <rect x="43.5" y="8.5" width="13" height="8.5" rx="3.5" fill="#232a3a" stroke="#0c0f16"/><circle cx="50" cy="12.5" r="2.4" fill="#c0392b"/>`;
+  else if(gt==="crownG"||gt==="crownR"||gt==="crownGold"||gt==="crownDark"){
+    const cc=gt==="crownG"?"#2e6b46":gt==="crownR"?"#7e241a":gt==="crownGold"?"#8a6d1a":"#3a3226";
+    gear=capBase(cc,"#14100a")+`<path d="M43 14 L45 5.5 Q50 3 55 5.5 L57 14 Q50 11.5 43 14Z" fill="url(#gd${uid})" stroke="#7a5f10" stroke-width="1.2"/>
+     <circle cx="50" cy="8.5" r="2.5" fill="#c0392b"/><path d="M${L} 38 L${L-2} 56 M${R} 38 L${R+2} 56" stroke="#c9a227" stroke-width="2"/>
+     <circle cx="${L-2}" cy="58" r="2" fill="#e8c766"/><circle cx="${R+2}" cy="58" r="2" fill="#e8c766"/>`;
+  }
+  else if(gt==="bandR")gear=`
+    <path d="M${L-1.5} 40 Q${L-2} 16 50 15 Q${R+2} 16 ${R+1.5} 40 L${R-3} 42 Q50 34.5 ${L+3} 42Z" fill="${hair}"/>
+    <path d="M${L-1} 34.5 Q50 27.5 ${R+1} 34.5 L${R} 39 Q50 32.5 ${L} 39Z" fill="#a93226"/>
+    <ellipse cx="50" cy="13" rx="7" ry="5.4" fill="${hair}"/><path d="M56 11 Q66 14 68 24 Q62 20 55 16Z" fill="#c0392b"/>
+    <path d="M42 20 Q40 27 40.5 33 M58 20 Q60 27 59.5 33" stroke="#4a3424" stroke-width="1.4" fill="none"/>`;
+  else if(gt==="helmetS")gear=helmet("#c8d2de","#7c8a9a",true,"#eef2f8");
+  else if(gt==="helmetW")gear=helmet("#d8dee6","#8d99a8",true,"#f6f8fb");
+  else if(gt==="helmetR")gear=helmet("#8d99a8","#4c5766",true,"#c0392b");
+  else if(gt==="helmetB")gear=helmet("#3a3f4a","#191c22",false)+`<path d="M${L-3} 42 L${L-8} 52 L${L-2} 54 L${L-6} 62 L${L+1} 60Z M${R+3} 42 L${R+8} 52 L${R+2} 54 L${R+6} 62 L${R-1} 60Z" fill="#120c08"/>`;
+  else if(gt==="pirate")gear=helmet("#6e5636","#3a2c18",true,"#c0392b")+`<circle cx="${L-5}" cy="55" r="2.7" fill="none" stroke="#e8c766" stroke-width="1.7"/>`;
+  else if(gt==="furcap")gear=capBase("#5c4630","#2e2012")+`<path d="M${L-2} 38 L${L-3} 56 Q${L+2} 60 ${L+3.5} 54 L${L+3.5} 40Z M${R+2} 38 L${R+3} 56 Q${R-2} 60 ${R-3.5} 54 L${R-3.5} 40Z" fill="#4a3826"/>
+    <path d="M43 14 Q50 9 57 14 L56 18 Q50 15.5 44 18Z" fill="#7a6248"/>`;
+  else if(gt==="daoist")gear=capBase("#3a4a3a","#1e2a1e")+`<circle cx="50" cy="11" r="3.4" fill="#ece4d0" stroke="#a89a7a"/><path d="M47.5 9.5 Q50 12 52.5 9.5" stroke="#2a2a2a" stroke-width="1.1" fill="none"/>`;
+  else if(gt==="oldcap"||gt==="softcap")gear=capBase(gt==="oldcap"?"#4a4438":"#55663a","#1e1c14")+`<rect x="44" y="8.5" width="12" height="8" rx="3.5" fill="${gt==="oldcap"?"#5c5546":"#6d8148"}" stroke="#1e1c14"/>`;
+  else if(gt==="scholar")gear=capBase(["#2e3a4a","#3a3f4a","#4a3a2e"][h%3],"#14161c")+`<rect x="44" y="8.5" width="12" height="8" rx="3.5" fill="${["#3a4a5e","#4a505e","#5c4a38"][h%3]}" stroke="#14161c"/><circle cx="50" cy="12.5" r="2" fill="#ece4d0"/>`;
+  else gear=helmet(["#8d99a8","#7c8a9a","#9aa7b5"][h%3],"#454f5c",h%2===0,h%3===0?"#a93226":"#c9a227");
+  if(c.patch)gear+=`<path d="M${L+1} 35 L${R-1} 51" stroke="#14100c" stroke-width="3"/><ellipse cx="${50-ex}" cy="${ey}" rx="5.2" ry="4.6" fill="#14100c"/>`;
+  const earRx=c.ears?5.6:female?2.6:3.4,earRy=c.ears?9.5:5.2;
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${g.name}">
+  <defs>
+   <radialGradient id="bg${uid}" cx="50%" cy="30%" r="85%"><stop offset="0%" stop-color="${c.bg||"#33405a"}"/><stop offset="58%" stop-color="#1c2432"/><stop offset="100%" stop-color="#0c1017"/></radialGradient>
+   <radialGradient id="sk${uid}" cx="38%" cy="30%" r="85%"><stop offset="0%" stop-color="${c.skin}"/><stop offset="62%" stop-color="${c.skin}"/><stop offset="100%" stop-color="${c.sh}"/></radialGradient>
+   <linearGradient id="ar${uid}" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0%" stop-color="${c.c1}"/><stop offset="55%" stop-color="${c.c1}"/><stop offset="100%" stop-color="${c.c2}"/></linearGradient>
+   <linearGradient id="mt${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e6eef6"/><stop offset="55%" stop-color="#9fb2c4"/><stop offset="100%" stop-color="#5c6e80"/></linearGradient>
+   <linearGradient id="gd${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2d98c"/><stop offset="100%" stop-color="#a87f1c"/></linearGradient>
+   <clipPath id="fc${uid}"><path d="${fp}"/></clipPath>
+   <clipPath id="bd${uid}"><path d="${bodyPath}"/></clipPath>
+  </defs>
+  <rect width="100" height="100" fill="url(#bg${uid})"/>
+  <path d="M0 78 L18 58 L34 70 L52 52 L70 68 L86 56 L100 72 L100 100 L0 100Z" fill="#0a0e14" opacity=".55"/>
+  <ellipse cx="24" cy="66" rx="26" ry="5" fill="#cfd6e2" opacity=".10"/><ellipse cx="78" cy="60" rx="24" ry="4.4" fill="#cfd6e2" opacity=".08"/>
+  <circle cx="50" cy="43" r="35.5" fill="none" stroke="#c9a227" stroke-width="1.1" opacity=".42"/>
+  <circle cx="50" cy="43" r="31.5" fill="none" stroke="#c9a227" stroke-width=".7" opacity=".22"/>
+  <path d="M14 100 C16 78 30 68 50 68 C70 68 84 78 86 100Z" fill="${f.color}" opacity=".28"/>
+  ${weaponBack}${backHair}
+  <path d="${bodyPath}" fill="url(#ar${uid})" stroke="#0b0e13" stroke-width="1.7"/>
+  <g clip-path="url(#bd${uid})">${scales}<path d="M6 100 C10 80 26 70 42 67 L42 100Z" fill="#ffffff" opacity=".07"/><path d="M94 100 C90 80 74 70 58 67 L58 100Z" fill="#000000" opacity=".22"/></g>
+  ${pauldrons}
+  <path d="M42.5 57 L42.5 71 Q50 76.5 57.5 71 L57.5 57 Q50 62 42.5 57Z" fill="${c.sh}"/>
+  <path d="M42.5 57 Q50 62 57.5 57 L57.5 63 Q50 68 42.5 63Z" fill="#00000033"/>
+  ${collar}${fur}
+  <ellipse cx="${50-fw+0.5}" cy="47" rx="${earRx}" ry="${earRy}" fill="${c.skin}" stroke="${c.sh}" stroke-width="1"/>
+  <ellipse cx="${50+fw-0.5}" cy="47" rx="${earRx}" ry="${earRy}" fill="${c.skin}" stroke="${c.sh}" stroke-width="1"/>
+  ${c.ears?`<path d="M${50-fw-1} 41 Q${50-fw+2} 47 ${50-fw-1} 54 M${50+fw+1} 41 Q${50+fw-2} 47 ${50+fw+1} 54" fill="none" stroke="${c.sh}" stroke-width="1.4"/>`:""}
+  <path d="${fp}" fill="url(#sk${uid})"/>
+  <g clip-path="url(#fc${uid})">
+    <ellipse cx="${50+fw*0.82}" cy="47" rx="${fw*0.52}" ry="23" fill="#3a1e0e" opacity=".13"/>
+    <ellipse cx="${50-fw*0.55}" cy="36" rx="${fw*0.62}" ry="17" fill="#ffffff" opacity=".13"/>
+    <ellipse cx="${50-fw*0.55}" cy="52" rx="5.4" ry="3.6" fill="${female?"#e88aa0":c.sh}" opacity="${female?".32":".22"}"/>
+    <ellipse cx="${50+fw*0.55}" cy="52" rx="5.4" ry="3.6" fill="${female?"#e88aa0":c.sh}" opacity="${female?".27":".27"}"/>
+    <path d="M${50-fw} 62 Q50 ${chin+5} ${50+fw} 62 L${50+fw} ${chin+6} L${50-fw} ${chin+6}Z" fill="#3a1e0e" opacity=".16"/>
+    ${c.jaw==="fat"?`<path d="M40 ${chin-3} Q50 ${chin+1.5} 60 ${chin-3}" fill="none" stroke="${c.sh}" stroke-width="1.7" opacity=".8"/>`:""}
+  </g>
+  ${wrinkles}${browOne(-1)}${browOne(1)}${eyeOne(-1)}${eyeOne(1)}${nose}${mouth}${paint}
+  ${beard}${gear}${weaponFront}
+  <ellipse cx="34" cy="26" rx="30" ry="20" fill="#ffffff" opacity=".06"/>
+  <rect width="100" height="100" fill="none" stroke="#000000" stroke-width="2" opacity=".25"/>
+  </svg>`;
+}
+
+/* ================= 遊戲狀態 ================= */
+let S=null, selScen=SCENARIOS[2], selLord="cao", selCity=null, curTab="city";
+function lordName(fid){return (S&&S.lords&&S.lords[fid])||FACTIONS[fid].lord}
+function newGame(scen,player){
+  const cities={};
+  CITIES.forEach(c=>{
+    const owner=scen.owners[c[0]]||"neutral";
+    const big=["ye","luoyang","changan","chengdu","jianye","xiangyang","xuchang","beiping"].includes(c[0]);
+    cities[c[0]]={id:c[0],owner,agri:ri(38,72),comm:ri(35,72),order:ri(55,85),wall:ri(35,75),train:ri(35,65),
+      troops:owner==="neutral"?ri(2500,5500):ri(5000,big?14000:10000),pop:ri(18,big?60:42),ambush:false};
+  });
+  const alive=new Set(Object.values(scen.owners));
+  const lateFree={s184:["諸葛亮","龐統","司馬懿","陸遜","呂蒙","法正","魏延","馬超","黃忠","趙雲","太史慈","甘寧","張遼","徐晃","許褚","典韋","周瑜","魯肅","凌統","徐盛","丁奉","高順","臧霸","祝融","孫權","孫策","孫尚香","黃月英","張星彩","關銀屏","鮑三娘","王異","呂玲綺","馬雲騄"],
+                 s194:["諸葛亮","龐統","司馬懿","陸遜","呂蒙","法正","魏延","馬超","黃忠","趙雲","孫權","凌統","徐盛","丁奉","張星彩","關銀屏","鮑三娘"]};
+  const gens=GENERALS.map(a=>{
+    let fac=a[1];
+    if(!alive.has(fac)||(lateFree[scen.id]||[]).includes(a[0]))fac="free";
+    return {name:a[0],faction:fac,stats:a.slice(2,7),skill:a[7],skillCat:a[8],loyalty:ri(72,96),loc:null,lord:false};
+  });
+  const lords=Object.assign({},...Object.keys(FACTIONS).map(k=>({[k]:FACTIONS[k].lord})),scen.lords||{});
+  // 君主標記 + 分配駐地
+  const facCities={};Object.values(cities).forEach(c=>{(facCities[c.owner]=facCities[c.owner]||[]).push(c.id)});
+  Object.keys(FACTIONS).forEach(fid=>{
+    const g=gens.find(x=>x.name===lords[fid]&&x.faction===fid);
+    if(g){g.lord=true;g.loyalty=100}
+  });
+  const counter={};
+  gens.forEach(g=>{
+    if(g.faction==="free")return;
+    const list=facCities[g.faction]||[];
+    if(!list.length){g.faction="free";return}
+    if(g.lord)g.loc=list[0];
+    else{counter[g.faction]=(counter[g.faction]||0)+1;g.loc=list[counter[g.faction]%list.length]}
+  });
+  const rel={};
+  const setRel=(a,b,v)=>{rel[a+"|"+b]=v;rel[b+"|"+a]=v};
+  setRel("cao","liu",-60);setRel("cao","sun",-40);setRel("liu","sun",scen.id==="s208"?55:10);
+  setRel("yuan","cao",-55);setRel("lv","cao",-65);setRel("lv","liu",-30);setRel("dong","cao",-50);
+  setRel("zhangjiao","han",-90);setRel("yuanshu","cao",-45);setRel("yuanshu","sun",-35);setRel("gongsun","yuan",-60);
+  const pc=Object.values(cities).filter(c=>c.owner===player).length;
+  S={scen:scen.id,scenName:scen.name,year:scen.year,month:1,player,cities,gens,rel,allies:{},truces:{},
+     gold:6000+pc*2500,food:16000+pc*6000,ap:0,log:[],lords,over:false,aiGold:{},aiFood:{}};
+  Object.keys(FACTIONS).forEach(f=>{const n=(facCities[f]||[]).length;S.aiGold[f]=5000+n*2200;S.aiFood[f]=14000+n*5500});
+  S.ap=maxAP();
+  const front=Object.values(cities).filter(c=>c.owner===player&&ADJ[c.id].some(n=>cities[n].owner!==player))
+    .sort((a,b)=>b.troops-a.troops);
+  selCity=front.length?front[0].id:(facCities[player]||[])[0];
+  addLog(`【${scen.name}】${lords[player]}舉兵而起，亂世霸業自此展開。擁有 ${pc} 城，目標：統一全圖 ${CITIES.length} 城！`);
+  return S;
+}
+function maxAP(){return clamp(5+Math.floor(myCities().length/3),5,12)}
+function myCities(){return Object.values(S.cities).filter(c=>c.owner===S.player)}
+function facCities(fid){return Object.values(S.cities).filter(c=>c.owner===fid)}
+function facGens(fid){return S.gens.filter(g=>g.faction===fid)}
+function genByName(n){return S.gens.find(g=>g.name===n)}
+function relation(a,b){if(a===b)return 100;return S.rel[a+"|"+b]||0}
+function setRelation(a,b,v){v=clamp(v,-100,100);S.rel[a+"|"+b]=v;S.rel[b+"|"+a]=v}
+function isAlly(a,b){return !!S.allies[[a,b].sort().join("|")]}
+function truceLeft(a,b){const t=S.truces[[a,b].sort().join("|")];return t?Math.max(0,t-(S.year*12+S.month)):0}
+function addLog(msg){S.log.unshift({y:S.year,m:S.month,msg});if(S.log.length>120)S.log.length=120}
+function spendAP(n){if(S.ap<n){toast("行動力不足，請結束回合");return false}S.ap-=n;return true}
+function bestStat(cityId,idx){const gs=S.gens.filter(g=>g.loc===cityId&&g.faction===S.cities[cityId].owner);
+  return gs.length?Math.max(...gs.map(g=>g.stats[idx])):50}
+
+/* ================= 地圖繪製（水墨山河） ================= */
+let view={x:0,y:0,w:1000,h:800};
+function applyView(){$("map").setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`)}
+function castleSVG(c){
+  const f=FACTIONS[c.owner],s=c.troops>9000?1.18:1;
+  return `<g transform="translate(${c.x},${c.y}) scale(${s})">
+   <ellipse cx="0" cy="13" rx="21" ry="6" fill="#000" opacity=".38"/>
+   <path d="M-19 12 L-15 -6 L15 -6 L19 12Z" fill="#6b7280" stroke="#2c313a" stroke-width="1.4"/>
+   <path d="M-19 12 L-15 -6 L-4 -6 L-5 12Z" fill="#8a929e"/>
+   <path d="M-15 -6 L-15 -11 L-10 -11 L-10 -7 L-5 -7 L-5 -11 L0 -11 L0 -7 L5 -7 L5 -11 L10 -11 L10 -7 L15 -7 L15 -6Z" fill="#7c8593" stroke="#2c313a" stroke-width="1.1"/>
+   <path d="M-8 -11 L0 -22 L8 -11Z" fill="${f.dark}" stroke="#14181f" stroke-width="1.2"/>
+   <path d="M0 -22 L0 -30" stroke="#3a2c10" stroke-width="1.8"/>
+   <path d="M0 -30 L13 -26.5 L0 -23Z" fill="${f.color}" stroke="#14181f" stroke-width=".8"/>
+   <path d="M-4 12 L-4 2 Q0 -2 4 2 L4 12Z" fill="#241a10"/>
+   <circle cx="0" cy="-14" r="2.2" fill="#e8c766"/>
+  </g>`;
+}
+function drawMap(){
+  const m=$("map");
+  let h=`<defs>
+   <radialGradient id="land" cx="46%" cy="42%" r="85%"><stop offset="0%" stop-color="#3a4436"/><stop offset="55%" stop-color="#2b352c"/><stop offset="100%" stop-color="#1c2622"/></radialGradient>
+   <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#12283e"/><stop offset="100%" stop-color="#0a1826"/></linearGradient>
+   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="7" result="n"/>
+   <feColorMatrix in="n" type="matrix" values="0 0 0 0 .75 0 0 0 0 .68 0 0 0 0 .5 0 0 0 .07 0"/><feComposite operator="over" in2="SourceGraphic"/></filter>
+  </defs>
+  <rect x="-200" y="-200" width="1400" height="1200" fill="url(#sea)"/>
+  <path d="M120 60 Q420 10 700 46 Q900 60 960 150 Q990 260 930 330 Q960 470 900 560 Q930 690 820 780 L60 800 Q10 640 60 520 Q20 380 70 260 Q40 130 120 60Z" fill="url(#land)" filter="url(#ink)" stroke="#4a4230" stroke-width="2.5"/>`;
+  // 山脈
+  const mts=[[250,210],[310,250],[240,330],[300,400],[210,470],[420,180],[480,140],[160,600],[880,430],[920,180],[140,180],[430,640]];
+  mts.forEach(p=>{h+=`<g opacity=".55" fill="#39445a" stroke="#59677f" stroke-width="1">
+    <path d="M${p[0]-34} ${p[1]+16} L${p[0]-8} ${p[1]-20} L${p[0]+10} ${p[1]+4} L${p[0]+22} ${p[1]-14} L${p[0]+40} ${p[1]+16}Z"/>
+    <path d="M${p[0]-13} ${p[1]-11} L${p[0]-8} ${p[1]-20} L${p[0]-2} ${p[1]-10} L${p[0]-8} ${p[1]-7}Z" fill="#c8d2de" stroke="none"/></g>`});
+  // 河流：黃河 / 長江
+  h+=`<path d="M180 190 Q360 130 520 190 Q660 240 760 200 Q880 160 960 230" fill="none" stroke="#3f6d96" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+      <path d="M180 190 Q360 130 520 190 Q660 240 760 200 Q880 160 960 230" fill="none" stroke="#7fb2d9" stroke-width="2" opacity=".5"/>
+      <path d="M240 560 Q420 520 540 560 Q680 600 800 540 Q900 500 965 540" fill="none" stroke="#3f6d96" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+      <path d="M240 560 Q420 520 540 560 Q680 600 800 540 Q900 500 965 540" fill="none" stroke="#7fb2d9" stroke-width="2" opacity=".5"/>
+      <text x="700" y="168" fill="#7fb2d9" font-size="17" font-family="cwTeXYen, Yuanti TC, sans-serif" opacity=".8" letter-spacing="6">黃 河</text>
+      <text x="640" y="600" fill="#7fb2d9" font-size="17" font-family="cwTeXYen, Yuanti TC, sans-serif" opacity=".8" letter-spacing="6">長 江</text>
+      <text x="905" y="400" fill="#5d84a8" font-size="19" font-family="cwTeXYen, Yuanti TC, sans-serif" opacity=".75" letter-spacing="8">東 海</text>
+      <text x="120" y="120" fill="#8a7f5e" font-size="16" font-family="cwTeXYen, Yuanti TC, sans-serif" opacity=".7" letter-spacing="5">涼 州</text>
+      <text x="215" y="470" fill="#8a7f5e" font-size="16" font-family="cwTeXYen, Yuanti TC, sans-serif" opacity=".7" letter-spacing="5">益 州</text>
+      <text x="845" y="720" fill="#8a7f5e" font-size="16" font-family="cwTeXYen, Yuanti TC, sans-serif" opacity=".7" letter-spacing="5">交 州</text>`;
+  // 道路
+  EDGES.forEach(e=>{const a=CITY[e[0]],b=CITY[e[1]];
+    h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8a7a4e" stroke-width="2.2" stroke-dasharray="6 5" opacity=".5"/>`});
+  // 城池
+  Object.values(S.cities).forEach(c=>{
+    const f=FACTIONS[c.owner],mine=c.owner===S.player,pt=CITY[c.id];
+    h+=`<g class="city ${c.id===selCity?"selCity":""}" data-city="${c.id}">
+      <circle class="halo" cx="${pt.x}" cy="${pt.y}" r="30" fill="none" stroke="#e8c766" stroke-width="2.6" stroke-dasharray="5 4"/>
+      ${castleSVG(Object.assign({},c,pt))}
+      <circle cx="${pt.x+17}" cy="${pt.y+9}" r="8.5" fill="${f.color}" stroke="#0d1016" stroke-width="1.6"/>
+      <text x="${pt.x+17}" y="${pt.y+13}" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">${(lordName(c.owner)||"—")[0]}</text>
+      <text class="cname" x="${pt.x}" y="${pt.y+30}" text-anchor="middle" font-size="16">${pt.name}</text>
+      <text class="ctroop" x="${pt.x}" y="${pt.y+45}" text-anchor="middle" font-size="11.5">⚔${fmt(c.troops)}</text>
+      ${mine?`<circle cx="${pt.x-18}" cy="${pt.y-16}" r="4" fill="#e8c766" stroke="#7a5f10"/>`:""}
+      ${c.ambush&&mine?`<text x="${pt.x-24}" y="${pt.y+8}" font-size="14">🪤</text>`:""}
+    </g>`;
+  });
+  m.innerHTML=h;
+  m.querySelectorAll(".city").forEach(el=>el.addEventListener("click",()=>{
+    if(dragMoved)return;selCity=el.dataset.city;curTab="city";syncTabs();render();
+  }));
+  applyView();
+}
+/* 地圖拖曳/縮放 */
+let dragMoved=false;
+(function(){
+  const m=$("map");let drag=null;
+  m.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};dragMoved=false;m.setPointerCapture(e.pointerId)});
+  m.addEventListener("pointermove",e=>{if(!drag)return;const r=m.getBoundingClientRect(),k=view.w/r.width;
+    const dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
+    if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)dragMoved=true;
+    view.x=clamp(drag.vx-dx,-160,1160-view.w);view.y=clamp(drag.vy-dy,-140,940-view.h);applyView()});
+  m.addEventListener("pointerup",()=>{drag=null;setTimeout(()=>dragMoved=false,60)});
+  m.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?0.86:1.16)},{passive:false});
+})();
+function zoom(k){const nw=clamp(view.w*k,340,1000);const cx=view.x+view.w/2,cy=view.y+view.h/2;
+  view.w=nw;view.h=nw*0.8;view.x=clamp(cx-view.w/2,-160,1160-view.w);view.y=clamp(cy-view.h/2,-140,940-view.h);applyView()}
+
+/* ================= 渲染 ================= */
+const SEASON=["冬","冬","春","春","春","夏","夏","夏","秋","秋","秋","冬"];
+function render(){
+  if(!S)return;
+  $("hDate").textContent=`${S.year}年 ${S.month}月・${SEASON[S.month-1]}`;
+  $("hDot").style.background=FACTIONS[S.player].color;
+  $("hFac").textContent=FACTIONS[S.player].name;
+  const totTroops=myCities().reduce((a,c)=>a+c.troops,0);
+  $("hRes").innerHTML=`
+    <span class="chip">🏙 城池 <b>${myCities().length}/${CITIES.length}</b></span>
+    <span class="chip">💰 金 <b>${fmt(S.gold)}</b></span>
+    <span class="chip">🌾 糧 <b>${fmt(S.food)}</b></span>
+    <span class="chip">⚔ 兵 <b>${fmt(totTroops)}</b></span>
+    <span class="chip ap">🎯 行動力 <b>${S.ap}</b></span>`;
+  drawMap();renderTab();
+}
+function syncTabs(){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===curTab))}
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{curTab=b.dataset.tab;syncTabs();renderTab()}));
+
+function statBar(lab,val,cls){return `<div class="stat"><div class="lab"><span>${lab}</span><b>${Math.round(val)}</b></div>
+  <div class="bar ${cls||""}"><i style="width:${clamp(val,0,100)}%"></i></div></div>`}
+function fiveHTML(g){const L=["統","武","智","政","魅"];
+  return `<div class="five">${g.stats.map((v,i)=>`<span>${L[i]} <b>${v}</b></span>`).join("")}</div>`}
+function genRow(g,extra){
+  return `<div class="genRow"><div class="pt">${portrait(g)}</div><div class="grow">
+    <div class="nm">${g.name}${g.lord?'<span class="tag">君主</span>':""}<span class="tag">${g.skill}</span></div>
+    <div class="sub">${g.faction==="free"?"在野":FACTIONS[g.faction].name}・${g.loc?CITY[g.loc].name+"駐守":"—"}・忠誠 ${Math.round(g.loyalty)}・俸祿 ${salary(g)}/月<br>${SKILL_DESC[g.skillCat]||""}</div>
+    ${fiveHTML(g)}</div>${extra||""}</div>`;
+}
+function salary(g){return g.lord?0:Math.round((g.stats.reduce((a,b)=>a+b,0))/22)}
+
+function renderTab(){
+  const el=$("tabBody");if(!S)return;
+  if(curTab==="city")el.innerHTML=cityTab();
+  else if(curTab==="gen")el.innerHTML=genTab();
+  else if(curTab==="dip")el.innerHTML=dipTab();
+  else if(curTab==="strat")el.innerHTML=stratTab();
+  else el.innerHTML=logTab();
+  bindTab();
+}
+function cityTab(){
+  const c=S.cities[selCity];if(!c)return `<div class="empty">點地圖上的城池查看詳情</div>`;
+  const mine=c.owner===S.player,f=FACTIONS[c.owner];
+  const gens=S.gens.filter(g=>g.loc===c.id&&g.faction===c.owner);
+  let h=`<div class="card"><div class="cityHead"><span class="dot" style="background:${f.color};width:18px;height:18px"></span>
+    <div><span class="big">${CITY[c.id].name}</span><div class="own">${f.name}・君主 ${lordName(c.owner)}・人口 ${c.pop}萬・駐軍 ⚔${fmt(c.troops)}</div></div></div>
+    <div class="statGrid">
+      ${statBar("🌾 農業",c.agri,"g")}${statBar("💰 商業",c.comm)}
+      ${statBar("🕊 治安",c.order,"b")}${statBar("🏯 城防",c.wall,"r")}
+      ${statBar("🎖 訓練",c.train,"b")}${statBar("👥 人口",c.pop*1.6,"g")}
+    </div>
+    <div style="color:var(--mut);font-size:12.5px;margin-top:9px">月收：金約 ${fmt(c.comm*9+c.pop*22)}・糧約 ${fmt(c.agri*26)}（秋收加倍）${c.ambush&&mine?"・🪤 已設埋伏":""}</div>
+  </div>`;
+  if(gens.length)h+=`<div class="card"><h3>駐守武將</h3>${gens.map(g=>genRow(g)).join("")}</div>`;
+  if(mine){
+    h+=`<div class="card"><h3>內政（每項行動力 1）</h3><div class="actGrid">
+      <button data-act="agri"><b>🌾 勸農</b><span>農業+（金300）</span></button>
+      <button data-act="comm"><b>💰 興商</b><span>商業+（金300）</span></button>
+      <button data-act="order"><b>🕊 安民</b><span>治安+（金200）</span></button>
+      <button data-act="wall"><b>🏯 築城</b><span>城防+（金400）</span></button>
+      <button data-act="recruit"><b>⚔ 徵兵</b><span>+1500兵（金400・糧600）</span></button>
+      <button data-act="train"><b>🎖 訓練</b><span>訓練+（糧300）</span></button>
+      <button data-act="explore"><b>🔍 探索</b><span>尋訪人才/寶物</span></button>
+      <button data-act="employ"><b>🤝 登用</b><span>招攬在野武將</span></button>
+    </div></div>`;
+    const targets=ADJ[c.id].map(id=>S.cities[id]);
+    h+=`<div class="card"><h3>軍事・出征</h3><div class="actGrid">
+      ${targets.map(t=>`<button data-exp="${t.id}" ${t.owner===S.player?"disabled":""}>
+        <b>${t.owner===S.player?"🏙":"⚔"} ${CITY[t.id].name}</b>
+        <span>${FACTIONS[t.owner].name}・駐軍${fmt(t.troops)}${isAlly(S.player,t.owner)?"・同盟中":truceLeft(S.player,t.owner)?"・停戰中":""}</span></button>`).join("")}
+    </div><div style="color:var(--mut);font-size:12.5px;margin-top:8px">出征消耗行動力 2。攻打同盟/停戰勢力將破盟，友好度大跌。</div></div>`;
+  }else{
+    const near=ADJ[c.id].some(id=>S.cities[id].owner===S.player);
+    h+=`<div class="card"><h3>情報</h3><div style="font-size:14px;line-height:1.8;color:#ddd6c2">
+      ${near?"此城與我方接壤，可從相鄰我方城池出征攻打。":"此城不與我方接壤，先攻下相鄰城池再圖之。"}<br>
+      與我方友好度：<b style="color:var(--gold2)">${relation(S.player,c.owner)}</b>${isAlly(S.player,c.owner)?"（同盟）":truceLeft(S.player,c.owner)?`（停戰剩 ${truceLeft(S.player,c.owner)} 月）`:""}</div></div>`;
+  }
+  return h;
+}
+function genTab(){
+  const mine=facGens(S.player).sort((a,b)=>b.stats[0]+b.stats[1]-a.stats[0]-a.stats[1]);
+  const free=S.gens.filter(g=>g.faction==="free").sort((a,b)=>b.stats[0]+b.stats[2]-a.stats[0]-a.stats[2]);
+  return `<div class="card"><h3>我方武將（${mine.length}人・月俸合計 ${fmt(mine.reduce((a,g)=>a+salary(g),0))}金）</h3>
+    ${mine.map(g=>genRow(g,g.lord?"":`<button class="mini" data-reward="${g.name}">賞賜<br>金300</button>`)).join("")}</div>
+    <div class="card"><h3>在野人才（${free.length}人）</h3>
+    ${free.length?free.slice(0,14).map(g=>genRow(g,`<button class="mini" data-employ="${g.name}">登用</button>`)).join(""):'<div class="empty">天下英才盡入彀中</div>'}
+    <div style="color:var(--mut);font-size:12.5px;margin-top:6px">登用成功率依君主魅力與禮金而定；先「探索」可提高成功率。</div></div>`;
+}
+function dipTab(){
+  const facs=Object.keys(FACTIONS).filter(f=>f!==S.player&&f!=="neutral"&&facCities(f).length);
+  return `<div class="card"><h3>外交（每項行動力 1）</h3>
+  ${facs.map(f=>{const r=relation(S.player,f),pct=(r+100)/2;
+    return `<div style="padding:10px 0;border-bottom:1px solid #262f3f">
+    <div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${FACTIONS[f].color}"></span>
+      <b style="font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif">${FACTIONS[f].name}</b><span style="color:var(--mut);font-size:12.5px">${lordName(f)}・${facCities(f).length}城・兵${fmt(facCities(f).reduce((a,c)=>a+c.troops,0))}</span>
+      ${isAlly(S.player,f)?'<span class="tag ally">同盟</span>':truceLeft(S.player,f)?`<span class="tag ally">停戰${truceLeft(S.player,f)}月</span>`:r<-40?'<span class="tag war">敵對</span>':""}
+      <span style="margin-left:auto;font-weight:900;color:${r>=30?"#7fd08f":r<=-40?"#f0937f":"var(--gold2)"}">${r}</span></div>
+    <div class="relBar"><i style="left:${r<0?pct:50}%;width:${Math.abs(r)/2}%;background:${r>=0?"#57c47e":"#e06a55"}"></i></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="mini" data-dip="gift" data-f="${f}">🎁 贈禮 金500</button>
+      <button class="mini" data-dip="ally" data-f="${f}" ${isAlly(S.player,f)?"disabled":""}>🤝 結盟</button>
+      <button class="mini" data-dip="truce" data-f="${f}">🕊 停戰</button>
+      <button class="mini" data-dip="surrender" data-f="${f}">📜 勸降</button>
+    </div></div>`}).join("")}</div>`;
+}
+function stratTab(){
+  const enemies=Object.values(S.cities).filter(c=>c.owner!==S.player&&c.owner!=="neutral");
+  const mine=myCities();
+  return `<div class="card"><h3>計略（每項行動力 1）</h3>
+   <label class="fl">流言：降低敵城治安與守將忠誠（金300）</label>
+   <div style="display:flex;gap:7px"><select id="rumorSel">${enemies.map(c=>`<option value="${c.id}">${CITY[c.id].name}（${FACTIONS[c.owner].name}・治安${Math.round(c.order)}）</option>`).join("")}</select>
+   <button class="mini" id="rumorBtn" style="flex:none">散布流言</button></div>
+   <label class="fl">埋伏：在我方城池設伏，敵軍來犯先遭重創（金300）</label>
+   <div style="display:flex;gap:7px"><select id="ambushSel">${mine.map(c=>`<option value="${c.id}">${CITY[c.id].name}${c.ambush?"（已埋伏）":""}</option>`).join("")}</select>
+   <button class="mini" id="ambushBtn" style="flex:none">設下埋伏</button></div>
+   <div style="color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:10px">計略成功率依我方最高智力武將而定。流言成功時敵將忠誠下降，忠誠過低可能叛逃為在野人才。</div></div>
+   <div class="card"><h3>天下大勢</h3>${Object.keys(FACTIONS).filter(f=>f!=="neutral"&&facCities(f).length)
+     .sort((a,b)=>facCities(b).length-facCities(a).length)
+     .map(f=>`<div style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px">
+       <span class="dot" style="background:${FACTIONS[f].color}"></span><span style="flex:1">${FACTIONS[f].name}（${lordName(f)}）</span>
+       <b style="color:var(--gold2)">${facCities(f).length} 城</b><span style="color:var(--mut)">兵 ${fmt(facCities(f).reduce((a,c)=>a+c.troops,0))}</span></div>`).join("")}</div>`;
+}
+function logTab(){
+  return `<div class="card"><h3>軍情紀錄</h3>${S.log.length?S.log.map(l=>
+    `<div class="logItem"><span class="when">${l.y}年${l.m}月</span>${l.msg}</div>`).join(""):'<div class="empty">尚無軍情</div>'}</div>`;
+}
+
+/* ================= 行動 ================= */
+function bindTab(){
+  document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>doInternal(b.dataset.act)));
+  document.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>openExpedition(selCity,b.dataset.exp)));
+  document.querySelectorAll("[data-reward]").forEach(b=>b.addEventListener("click",()=>{
+    const g=genByName(b.dataset.reward);
+    if(S.gold<300)return toast("金不足");if(!spendAP(1))return;
+    S.gold-=300;g.loyalty=clamp(g.loyalty+ri(8,15),0,100);
+    toast(`${g.name}忠誠提升至 ${Math.round(g.loyalty)}`);render();
+  }));
+  document.querySelectorAll("[data-employ]").forEach(b=>b.addEventListener("click",()=>tryEmploy(b.dataset.employ)));
+  document.querySelectorAll("[data-dip]").forEach(b=>b.addEventListener("click",()=>doDiplomacy(b.dataset.dip,b.dataset.f)));
+  const rb=$("rumorBtn");if(rb)rb.addEventListener("click",doRumor);
+  const ab=$("ambushBtn");if(ab)ab.addEventListener("click",doAmbush);
+}
+function doInternal(act){
+  const c=S.cities[selCity];
+  const cost={agri:[300,0],comm:[300,0],order:[200,0],wall:[400,0],recruit:[400,600],train:[0,300],explore:[0,0],employ:[0,0]}[act];
+  if(S.gold<cost[0]||S.food<cost[1])return toast("資源不足");
+  if(act==="employ"){curTab="gen";syncTabs();renderTab();return}
+  if(!spendAP(1))return;
+  S.gold-=cost[0];S.food-=cost[1];
+  const pol=bestStat(c.id,3),lead=bestStat(c.id,0),cha=bestStat(c.id,4);
+  if(act==="agri"){const v=ri(4,8)+Math.floor(pol/25);c.agri=clamp(c.agri+v,0,100);toast(`${CITY[c.id].name}農業 +${v}`)}
+  if(act==="comm"){const v=ri(4,8)+Math.floor(pol/25);c.comm=clamp(c.comm+v,0,100);toast(`${CITY[c.id].name}商業 +${v}`)}
+  if(act==="order"){const v=ri(6,11)+Math.floor(cha/30);c.order=clamp(c.order+v,0,100);toast(`${CITY[c.id].name}治安 +${v}`)}
+  if(act==="wall"){const v=ri(4,8)+Math.floor(pol/30);c.wall=clamp(c.wall+v,0,100);toast(`${CITY[c.id].name}城防 +${v}`)}
+  if(act==="recruit"){const v=1500+Math.floor(cha*6);c.troops+=v;c.order=clamp(c.order-3,0,100);toast(`${CITY[c.id].name}徵兵 +${fmt(v)}（治安-3）`)}
+  if(act==="train"){const v=ri(6,11)+Math.floor(lead/28);c.train=clamp(c.train+v,0,100);toast(`${CITY[c.id].name}訓練 +${v}`)}
+  if(act==="explore"){
+    const free=S.gens.filter(g=>g.faction==="free");
+    const roll=Math.random();
+    if(free.length&&roll<0.45){const g=free[ri(0,free.length-1)];g.exploreBonus=25;
+      addLog(`探索${CITY[c.id].name}，發現人才【${g.name}】！登用成功率大增。`);toast(`🔍 發現人才【${g.name}】，快去武將頁登用！`)}
+    else if(roll<0.7){const v=ri(500,1500);S.gold+=v;toast(`🔍 發現寶物，換得金 ${fmt(v)}`)}
+    else if(roll<0.88){const v=ri(800,2000);S.food+=v;toast(`🔍 發現糧倉，糧 +${fmt(v)}`)}
+    else toast("🔍 一無所獲……");
+  }
+  render();
+}
+function tryEmploy(name){
+  const g=genByName(name);if(!g||g.faction!=="free")return;
+  if(S.gold<500)return toast("登用需禮金 500");
+  if(!spendAP(1))return;
+  S.gold-=500;
+  const lord=genByName(lordName(S.player));
+  const chance=clamp(28+(lord?lord.stats[4]-60:0)+(g.exploreBonus||0)-Math.max(0,(g.stats[0]+g.stats[2]-150)/3),8,95);
+  if(Math.random()*100<chance){
+    g.faction=S.player;g.loyalty=ri(78,92);g.exploreBonus=0;
+    g.loc=myCities()[0].id;
+    addLog(`【${g.name}】感念${lordName(S.player)}誠意，欣然出仕！`);
+    toast(`🎉 ${g.name} 加入我軍！`);
+  }else toast(`${g.name}婉拒了邀請……（成功率約${Math.round(chance)}%）`);
+  render();
+}
+function doDiplomacy(kind,f){
+  if(!spendAP(1)){return}
+  const myLord=genByName(lordName(S.player)),cha=myLord?myLord.stats[4]:60;
+  if(kind==="gift"){
+    if(S.gold<500){S.ap+=1;return toast("金不足 500")}
+    S.gold-=500;setRelation(S.player,f,relation(S.player,f)+ri(10,18));
+    toast(`🎁 ${FACTIONS[f].name}收下贈禮，友好度 ${relation(S.player,f)}`);
+  }
+  if(kind==="ally"){
+    const r=relation(S.player,f),chance=clamp(30+r+cha-70,5,95);
+    if(Math.random()*100<chance){S.allies[[S.player,f].sort().join("|")]=true;setRelation(S.player,f,r+20);
+      addLog(`與${FACTIONS[f].name}結為同盟，互不侵犯！`);toast(`🤝 與${FACTIONS[f].name}結盟成功！`)}
+    else{setRelation(S.player,f,r-5);toast(`${FACTIONS[f].name}婉拒結盟（友好度越高越易成功）`)}
+  }
+  if(kind==="truce"){
+    const r=relation(S.player,f),chance=clamp(55+r/2+cha-75,10,95);
+    if(Math.random()*100<chance){S.truces[[S.player,f].sort().join("|")]=S.year*12+S.month+6;
+      addLog(`與${FACTIONS[f].name}停戰 6 個月。`);toast(`🕊 與${FACTIONS[f].name}停戰 6 個月`)}
+    else toast(`${FACTIONS[f].name}拒絕停戰，戰意甚堅`);
+  }
+  if(kind==="surrender"){
+    const mine=myCities().length,theirs=facCities(f).length;
+    const chance=clamp((mine-theirs)*7+cha-72+(relation(S.player,f)>20?12:0),2,80);
+    if(theirs<=2&&Math.random()*100<chance){
+      facCities(f).forEach(c=>{c.owner=S.player});
+      facGens(f).forEach(g=>{if(!g.lord){g.faction=S.player;g.loyalty=ri(60,80);g.loc=myCities()[0].id}else{g.faction="free";g.lord=false;g.loc=null}});
+      addLog(`【${lordName(f)}】自知不敵，率${FACTIONS[f].name}全境歸降！`);
+      toast(`📜 ${FACTIONS[f].name}歸降！`);checkEnd();
+    }else{setRelation(S.player,f,relation(S.player,f)-12);toast(`${lordName(f)}怒斥來使，拒絕歸降`)}
+  }
+  render();
+}
+function doRumor(){
+  const id=$("rumorSel").value,c=S.cities[id];
+  if(S.gold<300)return toast("金不足 300");if(!spendAP(1))return;
+  S.gold-=300;
+  const myInt=Math.max(50,...facGens(S.player).map(g=>g.stats[2]));
+  if(Math.random()*100<clamp(myInt-15,20,92)){
+    c.order=clamp(c.order-ri(8,16),0,100);
+    const gs=S.gens.filter(g=>g.loc===id&&g.faction===c.owner&&!g.lord);
+    let extra="";
+    gs.forEach(g=>{g.loyalty=clamp(g.loyalty-ri(6,14),0,100);
+      if(g.loyalty<35&&Math.random()<0.5){g.faction="free";g.loc=null;extra=`【${g.name}】叛逃為在野人才！`}});
+    addLog(`流言在${CITY[id].name}傳開，民心動搖。${extra}`);
+    toast(`🗣 流言成功！${CITY[id].name}治安大跌 ${extra}`);
+  }else toast("🗣 流言被識破，無功而返");
+  render();
+}
+function doAmbush(){
+  const id=$("ambushSel").value,c=S.cities[id];
+  if(c.ambush)return toast("此城已設埋伏");
+  if(S.gold<300)return toast("金不足 300");if(!spendAP(1))return;
+  S.gold-=300;c.ambush=true;toast(`🪤 ${CITY[id].name}已設下埋伏`);render();
+}
+
+/* ================= 出征與戰鬥 ================= */
+let expCtx=null;
+function openExpedition(fromId,toId){
+  const from=S.cities[fromId],to=S.cities[toId];
+  if(S.ap<2)return toast("出征需行動力 2");
+  const gens=S.gens.filter(g=>g.loc===fromId&&g.faction===S.player);
+  const pool=gens.length?gens:facGens(S.player);
+  expCtx={from:fromId,to:toId,unit:"inf",gen:pool[0]?pool[0].name:null,troops:Math.min(from.troops-500,8000)};
+  const defGen=S.gens.filter(g=>g.loc===toId&&g.faction===to.owner).sort((a,b)=>b.stats[0]-a.stats[0])[0];
+  $("expSheet").innerHTML=`
+   <h2>⚔ 出征 ${CITY[toId].name}</h2>
+   <div class="sub">自 ${CITY[fromId].name}（駐軍 ${fmt(from.troops)}）出發，攻打 ${FACTIONS[to.owner].name}・${CITY[toId].name}
+   （駐軍 ${fmt(to.troops)}・城防 ${Math.round(to.wall)}${defGen?"・守將【"+defGen.name+"】":""}）。
+   ${isAlly(S.player,to.owner)?'<b style="color:#f0937f">警告：對方為同盟，開戰將破盟！</b>':""}
+   ${truceLeft(S.player,to.owner)?'<b style="color:#f0937f">警告：停戰期間開戰，友好度大跌！</b>':""}</div>
+   <label class="fl">主將</label>
+   <select id="expGen">${pool.map(g=>`<option value="${g.name}" ${g.name===expCtx.gen?"selected":""}>${g.name}（統${g.stats[0]} 武${g.stats[1]} 智${g.stats[2]}・${g.skill}）</option>`).join("")}</select>
+   <label class="fl">兵種（相剋：騎＞弓＞步＞騎）</label>
+   <div class="seg" id="expUnit">
+     <button data-u="inf" class="sel">🛡 步兵<br><span style="font-size:11px;color:var(--mut)">攻守均衡</span></button>
+     <button data-u="cav">🐎 騎兵<br><span style="font-size:11px;color:var(--mut)">衝鋒強攻</span></button>
+     <button data-u="arch">🏹 弓兵<br><span style="font-size:11px;color:var(--mut)">克騎・攻城佳</span></button>
+   </div>
+   <label class="fl">出征兵力：<b id="expTroopLab" style="color:var(--gold2)"></b>（糧耗 ${""}<span id="expFoodLab"></span>）</label>
+   <input type="range" id="expTroops" min="1000" max="${Math.max(1000,from.troops-500)}" step="500" value="${expCtx.troops}">
+   <div class="btns"><button id="expCancel">取消</button><button class="red" id="expGo">⚔ 出征！（行動力2）</button></div>`;
+  $("expOverlay").classList.add("open");
+  const upd=()=>{const v=+$("expTroops").value;expCtx.troops=v;
+    $("expTroopLab").textContent=fmt(v)+" 兵";$("expFoodLab").textContent=fmt(v/4)+" 糧"};
+  $("expTroops").addEventListener("input",upd);upd();
+  $("expGen").addEventListener("change",e=>expCtx.gen=e.target.value);
+  document.querySelectorAll("#expUnit button").forEach(b=>b.addEventListener("click",()=>{
+    expCtx.unit=b.dataset.u;document.querySelectorAll("#expUnit button").forEach(x=>x.classList.toggle("sel",x===b))}));
+  $("expCancel").addEventListener("click",()=>$("expOverlay").classList.remove("open"));
+  $("expGo").addEventListener("click",()=>{
+    const foodNeed=Math.round(expCtx.troops/4);
+    if(S.food<foodNeed)return toast("糧草不足，無法出征");
+    if(!spendAP(2))return;
+    S.food-=foodNeed;
+    $("expOverlay").classList.remove("open");
+    startBattle(expCtx.from,expCtx.to,genByName(expCtx.gen),expCtx.troops,expCtx.unit,true);
+  });
+}
+const UNIT={inf:{name:"步兵",icon:"🛡",atk:1,def:1.05},cav:{name:"騎兵",icon:"🐎",atk:1.22,def:.9},arch:{name:"弓兵",icon:"🏹",atk:1.08,def:.95}};
+const COUNTER={cav:"arch",arch:"inf",inf:"cav"};
+function power(troops,gen,unit,enemyUnit,train,wall,isDef){
+  let p=troops*(0.62+(gen?gen.stats[0]:55)/130)*(0.8+train/220);
+  p*=isDef?UNIT[unit].def:UNIT[unit].atk;
+  if(COUNTER[unit]===enemyUnit)p*=1.22;
+  if(gen){const c=gen.skillCat;
+    if(c===unit)p*=1.25; if(c==="siege"&&!isDef)p*=1.3; if(c==="def"&&isDef)p*=1.25;}
+  if(isDef)p*=1+wall/160;
+  return p;
+}
+let battle=null;
+function startBattle(fromId,toId,atkGen,atkTroops,unit,interactive){
+  const from=S.cities[fromId],to=S.cities[toId];
+  const defOwner=to.owner;
+  if(isAlly(S.player,defOwner)){delete S.allies[[S.player,defOwner].sort().join("|")];
+    setRelation(S.player,defOwner,relation(S.player,defOwner)-70);addLog(`背棄同盟，攻打${FACTIONS[defOwner].name}！天下側目。`)}
+  if(truceLeft(S.player,defOwner)){delete S.truces[[S.player,defOwner].sort().join("|")];
+    setRelation(S.player,defOwner,relation(S.player,defOwner)-50);addLog(`撕毀停戰協定，突襲${FACTIONS[defOwner].name}！`)}
+  setRelation(S.player,defOwner,relation(S.player,defOwner)-25);
+  from.troops-=atkTroops;
+  const defGen=S.gens.filter(g=>g.loc===toId&&g.faction===defOwner).sort((a,b)=>b.stats[0]-a.stats[0])[0]||null;
+  const defUnit=["inf","cav","arch"][hash(toId+defOwner)%3];
+  battle={fromId,toId,atkGen,defGen,unit,defUnit,defOwner,
+    atk:atkTroops,def:to.troops,atk0:atkTroops,def0:to.troops,round:0,used:{},done:false,
+    ambush:to.ambush};
+  if(battle.ambush){const loss=Math.round(atkTroops*rnd(.12,.22));battle.atk-=loss;to.ambush=false;
+    battle.ambushLoss=loss}
+  renderBattle();
+  $("battleOverlay").classList.add("open");
+  battle.timer=setInterval(battleTick,950);
+}
+function renderBattle(){
+  const b=battle,to=S.cities[b.toId];
+  const atkG=b.atkGen||{name:"無名將",faction:S.player,stats:[55,55,55,55,55],skill:"—"};
+  const defG=b.defGen||{name:"守城校尉",faction:b.defOwner,stats:[52,52,50,50,50],skill:"—"};
+  $("battleSheet").innerHTML=`
+   <h2>⚔ ${CITY[b.toId].name}攻城戰</h2>
+   <div class="sub">${FACTIONS[S.player].name} ${UNIT[b.unit].icon}${UNIT[b.unit].name} 進攻 ${FACTIONS[b.defOwner].name} ${UNIT[b.defUnit].icon}${UNIT[b.defUnit].name}（城防 ${Math.round(to.wall)}）${b.ambushLoss?`・🪤 中伏損失 ${fmt(b.ambushLoss)} 兵！`:""}</div>
+   <div class="vs">
+     <div class="army" id="armyAtk"><div class="pt">${portrait(atkG)}</div><div class="nm">${atkG.name}</div>
+       <div style="color:var(--mut);font-size:12px">${atkG.skill}</div><div class="tp" id="atkTp">${fmt(b.atk)}</div>
+       <div class="hpbar"><i id="atkHp" style="width:100%;background:linear-gradient(90deg,#27663f,#57c47e)"></i></div></div>
+     <div class="vsMid">戰</div>
+     <div class="army" id="armyDef"><div class="pt">${portrait(defG)}</div><div class="nm">${defG.name}</div>
+       <div style="color:var(--mut);font-size:12px">${defG.skill}</div><div class="tp" id="defTp">${fmt(b.def)}</div>
+       <div class="hpbar"><i id="defHp" style="width:100%;background:linear-gradient(90deg,#7b241c,#e06a55)"></i></div></div>
+   </div>
+   <div id="battleLog"></div>
+   <div class="tactics">
+     <button data-tac="fire">🔥 火計</button><button data-tac="charge">🐎 突擊</button>
+     <button data-tac="volley">🏹 齊射</button><button data-tac="duel">⚔ 單挑</button>
+   </div>
+   <div class="btns"><button id="battleRetreat">鳴金收兵（撤退）</button></div>`;
+  blog(`【${atkG.name}】率 ${fmt(b.atk)} ${UNIT[b.unit].name}兵臨${CITY[b.toId].name}城下！`);
+  if(b.ambushLoss)blog(`🪤 糟糕，中了埋伏！我軍損失 ${fmt(b.ambushLoss)} 兵，陣腳大亂！`);
+  blog(`【${defG.name}】登城督戰，守軍 ${fmt(b.def)} 人嚴陣以待。`);
+  document.querySelectorAll("[data-tac]").forEach(x=>x.addEventListener("click",()=>useTactic(x.dataset.tac,x)));
+  $("battleRetreat").addEventListener("click",()=>finishBattle(false,true));
+}
+function blog(msg){const el=$("battleLog");if(!el)return;el.innerHTML+=`<div>${msg}</div>`;el.scrollTop=el.scrollHeight}
+function battleTick(){
+  const b=battle;if(!b||b.done)return;
+  b.round++;
+  const to=S.cities[b.toId],from=S.cities[b.fromId];
+  const pa=power(b.atk,b.atkGen,b.unit,b.defUnit,from.train,0,false);
+  const pd=power(b.def,b.defGen,b.defUnit,b.unit,to.train,to.wall,true);
+  const defLoss=Math.round(b.def*clamp(pa/(pa+pd)*rnd(.10,.20),.02,.26));
+  const atkLoss=Math.round(b.atk*clamp(pd/(pa+pd)*rnd(.09,.18),.02,.24));
+  b.def=Math.max(0,b.def-defLoss);b.atk=Math.max(0,b.atk-atkLoss);
+  const lines=[`兩軍激戰，我軍斬敵 ${fmt(defLoss)}，自損 ${fmt(atkLoss)}。`,
+    `【${b.atkGen?b.atkGen.name:"主將"}】揮軍猛攻，守軍損失 ${fmt(defLoss)}，我軍傷亡 ${fmt(atkLoss)}。`,
+    `箭如雨下，攻城梯雲集城牆，守軍折損 ${fmt(defLoss)}，攻方折損 ${fmt(atkLoss)}。`];
+  blog(lines[b.round%lines.length]);
+  updateBattleUI();
+  if(b.def<=b.def0*0.12||b.def<=0)finishBattle(true,false);
+  else if(b.atk<=b.atk0*0.14||b.atk<=0)finishBattle(false,false);
+  else if(b.round>=14)finishBattle(b.atk>b.def*0.9,false);
+}
+function updateBattleUI(){
+  const b=battle;
+  if($("atkTp"))$("atkTp").textContent=fmt(b.atk);
+  if($("defTp"))$("defTp").textContent=fmt(b.def);
+  if($("atkHp"))$("atkHp").style.width=clamp(b.atk/b.atk0*100,0,100)+"%";
+  if($("defHp"))$("defHp").style.width=clamp(b.def/b.def0*100,0,100)+"%";
+}
+function useTactic(tac,btn){
+  const b=battle;if(!b||b.done||b.used[tac])return;
+  b.used[tac]=true;btn.disabled=true;
+  const g=b.atkGen,d=b.defGen;
+  if(tac==="fire"){
+    const chance=clamp(38+(g?g.stats[2]-60:0)+(g&&g.skillCat==="fire"?28:0),10,95);
+    if(Math.random()*100<chance){const loss=Math.round(b.def*rnd(.18,.3));b.def=Math.max(0,b.def-loss);
+      blog(`🔥 【${g?g.name:"主將"}】火計成功！城內火光沖天，守軍燒死 ${fmt(loss)} 人！`);
+      $("armyDef").classList.add("shake")}
+    else blog(`🔥 火計被識破，火攻隊無功而返。`);
+  }
+  if(tac==="charge"){
+    const loss=Math.round(b.def*rnd(.1,.18)*(g&&g.stats[1]>85?1.4:1));
+    const self=Math.round(b.atk*rnd(.04,.09));
+    b.def=Math.max(0,b.def-loss);b.atk=Math.max(0,b.atk-self);
+    blog(`🐎 全軍突擊！斬敵 ${fmt(loss)}，我軍折損 ${fmt(self)}。`);$("armyDef").classList.add("shake");
+  }
+  if(tac==="volley"){
+    const loss=Math.round(b.def*rnd(.08,.15)*(b.unit==="arch"?1.6:1));
+    b.def=Math.max(0,b.def-loss);
+    blog(`🏹 萬箭齊發，守軍中箭倒地 ${fmt(loss)} 人！`);$("armyDef").classList.add("shake");
+  }
+  if(tac==="duel"){
+    const myW=g?g.stats[1]:55,enW=d?d.stats[1]:52;
+    const chance=clamp(50+(myW-enW)*2.2+(g&&g.skillCat==="duel"?16:0),5,96);
+    blog(`⚔ 【${g?g.name:"主將"}】出陣叫戰，【${d?d.name:"守將"}】挺槍迎戰——單挑！`);
+    if(Math.random()*100<chance){const loss=Math.round(b.def*rnd(.14,.24));b.def=Math.max(0,b.def-loss);
+      blog(`⚔ 【${g?g.name:"主將"}】神勇無敵，斬【${d?d.name:"守將"}】於馬下！守軍潰散 ${fmt(loss)} 人！`);
+      if(d){d.wounded=true}$("armyDef").classList.add("shake")}
+    else{const loss=Math.round(b.atk*rnd(.08,.15));b.atk=Math.max(0,b.atk-loss);
+      blog(`⚔ 單挑不利，我軍士氣受挫，折損 ${fmt(loss)} 人。`);$("armyAtk").classList.add("shake")}
+  }
+  updateBattleUI();
+  if(b.def<=b.def0*0.12||b.def<=0)setTimeout(()=>finishBattle(true,false),500);
+}
+function finishBattle(win,retreat){
+  const b=battle;if(!b||b.done)return;b.done=true;clearInterval(b.timer);
+  const from=S.cities[b.fromId],to=S.cities[b.toId];
+  let msg="";
+  if(win){
+    const garrison=Math.max(800,Math.round(b.atk*0.85));
+    const lootGold=ri(600,1800)+Math.round(to.comm*14),lootFood=ri(800,2400);
+    S.gold+=lootGold;S.food+=lootFood;
+    const defGens=S.gens.filter(g=>g.loc===b.toId&&g.faction===b.defOwner);
+    const other=facCities(b.defOwner).filter(c=>c.id!==b.toId);
+    let captured=[];
+    defGens.forEach(g=>{
+      if(g.wounded||Math.random()<0.35){g.faction="free";g.loc=null;g.lord=false;captured.push(g.name)}
+      else if(other.length)g.loc=other[0].id;
+      else{g.faction="free";g.loc=null;g.lord=false;captured.push(g.name)}
+    });
+    to.owner=S.player;to.troops=garrison;to.order=clamp(to.order-18,5,100);to.wall=clamp(to.wall-12,0,100);
+    if(b.atkGen)b.atkGen.loc=b.toId;
+    msg=`🏆 攻陷${CITY[b.toId].name}！繳獲金 ${fmt(lootGold)}、糧 ${fmt(lootFood)}，${fmt(garrison)} 兵駐守。`+
+      (captured.length?`敵將【${captured.join("、")}】流落在野，可登用之。`:"");
+    addLog(msg);selCity=b.toId;
+  }else{
+    const back=Math.max(0,Math.round(b.atk*(retreat?0.92:0.8)));
+    from.troops+=back;to.troops=Math.max(600,b.def);
+    msg=retreat?`鳴金收兵，${fmt(back)} 兵退回${CITY[b.fromId].name}。`
+               :`💀 攻城失利！殘兵 ${fmt(back)} 人退回${CITY[b.fromId].name}，${CITY[b.toId].name}仍屬${FACTIONS[b.defOwner].name}。`;
+    addLog(msg);
+  }
+  blog(`<b style="color:var(--gold2)">${msg}</b>`);
+  document.querySelectorAll("[data-tac]").forEach(x=>x.disabled=true);
+  const btn=$("battleRetreat");btn.textContent="確認";btn.className="gold";
+  btn.onclick=()=>{$("battleOverlay").classList.remove("open");battle=null;render();checkEnd()};
+  render();
+}
+
+/* ================= AI 與回合 ================= */
+function aiBattle(atkFac,fromId,toId){
+  const from=S.cities[fromId],to=S.cities[toId],defFac=to.owner;
+  const atkGen=facGens(atkFac).sort((a,b)=>b.stats[0]-a.stats[0])[0]||null;
+  const defGen=S.gens.filter(g=>g.loc===toId&&g.faction===defFac).sort((a,b)=>b.stats[0]-a.stats[0])[0]||null;
+  const send=Math.round(from.troops*rnd(.55,.75));
+  from.troops-=send;
+  let atk=send,def=to.troops;
+  if(to.ambush){atk-=Math.round(atk*rnd(.12,.2));to.ambush=false;
+    if(defFac===S.player)addLog(`🪤 ${CITY[toId].name}埋伏得手，${FACTIONS[atkFac].name}來犯之軍先折一陣！`)}
+  const unit=["inf","cav","arch"][ri(0,2)],dunit=["inf","cav","arch"][ri(0,2)];
+  for(let r=0;r<14&&atk>send*.14&&def>to.troops*.12;r++){
+    const pa=power(atk,atkGen,unit,dunit,from.train,0,false);
+    const pd=power(def,defGen,dunit,unit,to.train,to.wall,true);
+    def-=Math.round(def*clamp(pa/(pa+pd)*rnd(.10,.20),.02,.26));
+    atk-=Math.round(atk*clamp(pd/(pa+pd)*rnd(.09,.18),.02,.24));
+  }
+  if(def<=to.troops*.12||atk>def){
+    const defGens=S.gens.filter(g=>g.loc===toId&&g.faction===defFac);
+    const other=facCities(defFac).filter(c=>c.id!==toId);
+    defGens.forEach(g=>{if(other.length&&Math.random()<0.7)g.loc=other[0].id;
+      else{g.faction="free";g.loc=null;g.lord=false}});
+    to.owner=atkFac;to.troops=Math.max(700,Math.round(atk*.85));
+    to.order=clamp(to.order-18,5,100);to.wall=clamp(to.wall-10,0,100);
+    if(atkGen)atkGen.loc=toId;
+    addLog(`⚔ ${FACTIONS[atkFac].name}攻陷${CITY[toId].name}（原屬${FACTIONS[defFac].name}）！`);
+    return true;
+  }
+  from.troops+=Math.round(atk*.8);to.troops=Math.max(600,def);
+  addLog(`⚔ ${FACTIONS[atkFac].name}進攻${CITY[toId].name}失利，退兵而去。`);
+  return false;
+}
+function aiTurn(){
+  const facs=Object.keys(FACTIONS).filter(f=>f!==S.player&&f!=="neutral"&&facCities(f).length);
+  facs.forEach(f=>{
+    const cities=facCities(f);
+    // 內政發展
+    cities.forEach(c=>{
+      c.agri=clamp(c.agri+rnd(0,2.4),0,100);c.comm=clamp(c.comm+rnd(0,2.4),0,100);
+      c.order=clamp(c.order+rnd(-1,2),0,100);c.wall=clamp(c.wall+rnd(0,1.6),0,100);
+      c.train=clamp(c.train+rnd(0,2),0,100);
+      if(c.troops<9000&&Math.random()<0.55)c.troops+=ri(500,1300);
+    });
+    // 登用在野
+    const free=S.gens.filter(g=>g.faction==="free");
+    if(free.length&&Math.random()<0.16){
+      const g=free[ri(0,free.length-1)];
+      g.faction=f;g.loyalty=ri(70,90);g.loc=cities[0].id;
+      addLog(`【${g.name}】出仕${FACTIONS[f].name}。`);
+    }
+    // 外交漂移
+    if(Math.random()<0.3){const other=facs[ri(0,facs.length-1)];
+      if(other&&other!==f)setRelation(f,other,relation(f,other)+ri(-6,8))}
+    // 出征：挑最弱鄰城
+    const aggression=f==="lv"||f==="zhangjiao"||f==="dong"?0.62:0.42;
+    if(Math.random()<aggression){
+      let best=null;
+      cities.forEach(c=>{ADJ[c.id].forEach(nid=>{const t=S.cities[nid];
+        if(t.owner===f)return;
+        if(t.owner!=="neutral"&&(isAlly(f,t.owner)||truceLeft(f,t.owner)))return;
+        if(t.owner!=="neutral"&&relation(f,t.owner)>45)return;
+        const ratio=c.troops/Math.max(1,t.troops);
+        if(ratio>1.25&&(!best||ratio>best.ratio))best={from:c.id,to:nid,ratio};
+      })});
+      if(best)aiBattle(f,best.from,best.to);
+    }
+  });
+}
+function endTurn(){
+  if(S.over)return;
+  aiTurn();
+  // 月結：收入
+  const seasonMul=S.month===9||S.month===10?2.1:(S.month>=3&&S.month<=5?1.25:0.85);
+  let goldIn=0,foodIn=0;
+  myCities().forEach(c=>{
+    goldIn+=c.comm*9+c.pop*22;
+    foodIn+=c.agri*26*seasonMul;
+    c.order=clamp(c.order+(c.order<50?1.5:-0.4),0,100);
+    if(c.order<25&&Math.random()<0.4){c.troops=Math.round(c.troops*0.92);
+      addLog(`⚠ ${CITY[c.id].name}治安敗壞，百姓騷動，駐軍逃散一成！`)}
+  });
+  const upkeep=Math.round(myCities().reduce((a,c)=>a+c.troops,0)/9);
+  const salaries=facGens(S.player).reduce((a,g)=>a+salary(g),0);
+  S.gold+=Math.round(goldIn)-salaries;
+  S.food+=Math.round(foodIn)-upkeep;
+  let note=`月結：金 +${fmt(goldIn)}（俸祿 -${fmt(salaries)}）、糧 +${fmt(foodIn)}（軍糧 -${fmt(upkeep)}）${S.month===9||S.month===10?"・🍂 秋收大豐！":""}`;
+  if(S.gold<0){S.gold=0;facGens(S.player).forEach(g=>{if(!g.lord)g.loyalty=clamp(g.loyalty-6,0,100)});
+    note+=" ⚠ 國庫空虛，武將忠誠下降！"}
+  if(S.food<0){S.food=0;myCities().forEach(c=>c.troops=Math.round(c.troops*0.9));
+    note+=" ⚠ 糧草斷絕，全軍餓損一成！"}
+  addLog(note);
+  // 忠誠漂移
+  facGens(S.player).forEach(g=>{if(!g.lord)g.loyalty=clamp(g.loyalty+rnd(-1.6,1.2),0,100)});
+  // 事件
+  monthlyEvent();
+  // 推進月份
+  S.month++;if(S.month>12){S.month=1;S.year++}
+  S.ap=maxAP();
+  // 自動存檔槽 0
+  saveSlot(0,true);
+  render();checkEnd();
+  toast(`${S.year}年${S.month}月・${SEASON[S.month-1]}季，行動力回復 ${S.ap}`);
+}
+function monthlyEvent(){
+  const roll=Math.random(),mine=myCities();
+  if(!mine.length)return;
+  if(roll<0.13){const v=ri(1200,3200);S.food+=v;addLog(`🌾 風調雨順，各地豐收，糧 +${fmt(v)}！`)}
+  else if(roll<0.23){const c=mine[ri(0,mine.length-1)];c.pop=Math.max(6,c.pop-ri(2,5));c.order=clamp(c.order-8,0,100);
+    addLog(`🦠 ${CITY[c.id].name}爆發疫病，人口減少、治安下降。`)}
+  else if(roll<0.33){const free=S.gens.filter(g=>g.faction==="free");
+    if(free.length){const g=free.sort((a,b)=>b.stats[0]+b.stats[2]-a.stats[0]-a.stats[2])[0];
+      g.faction=S.player;g.loyalty=ri(82,95);g.loc=mine[0].id;
+      addLog(`🌟 名將【${g.name}】慕名來投，加入我軍！`);toast(`🌟 名將【${g.name}】來投！`)}}
+  else if(roll<0.41){const v=ri(600,1600);S.gold+=v;addLog(`💰 商旅雲集，稅收大增，金 +${fmt(v)}。`)}
+  else if(roll<0.48){const c=mine[ri(0,mine.length-1)];c.agri=clamp(c.agri-ri(5,12),0,100);
+    addLog(`🌊 ${CITY[c.id].name}水患，農田受損。`)}
+}
+function checkEnd(){
+  if(S.over)return;
+  if(myCities().length>=CITIES.length){S.over=true;showEnd(true)}
+  else if(myCities().length===0){S.over=true;showEnd(false)}
+}
+function showEnd(win){
+  $("modalSheet").innerHTML=`
+   <div style="text-align:center;padding:8px 0">
+   <div style="font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:56px;color:${win?"#e8c766":"#e06a55"}">${win?"天下統一":"霸業成空"}</div>
+   <p style="color:#ddd6c2;line-height:1.9;font-size:15px">${win
+     ?`${S.year}年，${lordName(S.player)}掃平群雄，${CITIES.length} 城盡歸一統。<br>亂世終結，新的王朝自此而始——此乃真正的三國霸業！`
+     :`${S.year}年，${FACTIONS[S.player].name}城池盡失，${lordName(S.player)}流落江湖。<br>勝敗乃兵家常事，捲土重來未可知！`}</p>
+   <div class="btns"><button class="gold" onclick="document.getElementById('modalOverlay').classList.remove('open');showMenu()">回選單再戰</button>
+   <button onclick="document.getElementById('modalOverlay').classList.remove('open')">查看地圖</button></div></div>`;
+  $("modalOverlay").classList.add("open");
+}
+
+/* ================= 存檔 ================= */
+const SAVE_KEY="sanguo_baye_save_";
+function saveSlot(n,silent){
+  try{localStorage.setItem(SAVE_KEY+n,JSON.stringify({savedAt:Date.now(),state:S}));
+    if(!silent)toast(`💾 已存入存檔 ${n}（${S.year}年${S.month}月）`)}catch(e){if(!silent)toast("存檔失敗：瀏覽器儲存空間不足")}
+}
+function loadSlot(n){
+  try{const raw=localStorage.getItem(SAVE_KEY+n);if(!raw)return null;return JSON.parse(raw)}catch(e){return null}
+}
+function openSaveModal(){
+  const rows=[1,2,3].map(n=>{const d=loadSlot(n);
+    const info=d?`${d.state.scenName}・${FACTIONS[d.state.player].name}・${d.state.year}年${d.state.month}月・${Object.values(d.state.cities).filter(c=>c.owner===d.state.player).length}城`:"（空）";
+    return `<div class="slotRow"><div class="grow"><b>存檔 ${n}</b><div class="sub">${info}</div></div>
+      <button class="mini" data-save="${n}">儲存</button>
+      <button class="mini" data-load="${n}" ${d?"":"disabled"}>讀取</button></div>`}).join("");
+  $("modalSheet").innerHTML=`<h2>💾 存檔 / 讀檔</h2>
+    <div class="sub">進度存於本機瀏覽器；每回合結束自動存入「繼續遊戲」。</div>${rows}
+    <div class="btns"><button onclick="document.getElementById('modalOverlay').classList.remove('open')">關閉</button></div>`;
+  $("modalOverlay").classList.add("open");
+  document.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{saveSlot(+b.dataset.save);openSaveModal()}));
+  document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{
+    const d=loadSlot(+b.dataset.load);if(!d)return;
+    S=d.state;selCity=myCities()[0]?myCities()[0].id:Object.keys(S.cities)[0];
+    $("modalOverlay").classList.remove("open");enterGame();toast("📂 讀檔完成")}));
+}
+
+/* ================= 選單 ================= */
+function renderMenu(){
+  $("scenGrid").innerHTML=SCENARIOS.map(s=>`
+    <button class="scen ${s.id===selScen.id?"sel":""}" data-scen="${s.id}">
+      <span class="yr">${s.year} 年</span><b>${s.name}</b><p>${s.desc}</p></button>`).join("");
+  document.querySelectorAll("[data-scen]").forEach(b=>b.addEventListener("click",()=>{
+    selScen=SCENARIOS.find(s=>s.id===b.dataset.scen);
+    if(!selScen.playable.includes(selLord))selLord=selScen.playable[0];
+    renderMenu()}));
+  $("lordGrid").innerHTML=selScen.playable.map(fid=>{
+    const lord=(selScen.lords&&selScen.lords[fid])||FACTIONS[fid].lord;
+    const g=GENERALS.find(a=>a[0]===lord);
+    const fake={name:lord,faction:fid,stats:g?g.slice(2,7):[70,70,70,70,70],lord:true};
+    const nCity=Object.values(selScen.owners).filter(o=>o===fid).length;
+    return `<button class="lord ${fid===selLord?"sel":""}" data-lord="${fid}">
+      <div class="pt">${portrait(fake)}</div><b>${lord}</b>
+      <span>${FACTIONS[fid].name}・${nCity}城</span>
+      <span class="diff">${DIFF[fid]||""}</span></button>`}).join("");
+  document.querySelectorAll("[data-lord]").forEach(b=>b.addEventListener("click",()=>{selLord=b.dataset.lord;renderMenu()}));
+  const auto=loadSlot(0);
+  $("continueBtn").disabled=!auto;
+  $("continueBtn").textContent=auto?`繼續遊戲（${auto.state.year}年${auto.state.month}月）`:"繼續遊戲（無存檔）";
+}
+function showMenu(){$("game").style.display="none";$("menu").style.display="block";renderMenu()}
+function enterGame(){$("menu").style.display="none";$("game").style.display="flex";
+  view={x:0,y:0,w:1000,h:800};curTab="city";syncTabs();render()}
+$("startBtn").addEventListener("click",()=>{newGame(selScen,selLord);enterGame();
+  toast(`⚔ ${lordName(selLord)}出師！點城池進行內政，結束回合推進月份`)});
+$("continueBtn").addEventListener("click",()=>{const d=loadSlot(0);if(!d)return;
+  S=d.state;selCity=myCities()[0]?myCities()[0].id:Object.keys(S.cities)[0];enterGame();toast("📂 繼續遊戲")});
+$("endTurnBtn").addEventListener("click",endTurn);
+$("saveBtn").addEventListener("click",openSaveModal);
+$("menuBtn").addEventListener("click",()=>{saveSlot(0,true);showMenu()});
+$("zoomIn").addEventListener("click",()=>zoom(0.78));
+$("zoomOut").addEventListener("click",()=>zoom(1.28));
+$("zoomFit").addEventListener("click",()=>{view={x:0,y:0,w:1000,h:800};applyView()});
+$("helpBtn").addEventListener("click",()=>{
+  $("modalSheet").innerHTML=`<h2>玩法說明</h2><div class="helpList">
+  <p><b>目標</b>：以月為回合，統一全圖 ${CITIES.length} 城；城池盡失則敗北。</p>
+  <p><b>行動力</b>：每月回復（城越多越多）。內政/外交/計略各耗 1，出征耗 2。</p>
+  <p><b>內政</b>：勸農（糧收）、興商（金收）、安民（治安）、築城（城防）、徵兵、訓練。秋收（9–10月）糧收加倍；軍糧與武將俸祿每月結算。</p>
+  <p><b>人才</b>：探索尋訪在野武將與寶物，登用招攬英才；賞賜提升忠誠，忠誠過低可能叛逃。</p>
+  <p><b>外交</b>：贈禮、結盟、停戰、勸降（對方弱小時）。破盟開戰友好度大跌。</p>
+  <p><b>計略</b>：流言亂敵民心與忠誠；埋伏讓來犯之敵先折一陣。</p>
+  <p><b>軍事</b>：選主將、兵種（騎＞弓＞步＞騎相剋）、兵力出征。戰鬥中可用戰法：火計、突擊、齊射、單挑。攻陷城池得繳獲，敵將可能流落在野。</p>
+  <p><b>武將</b>：統武智政魅五維＋特技（飛將、臥龍、武聖……），特技影響兵種/火計/單挑/守城。</p>
+  <p><b>天下</b>：AI 勢力會發展、登用、結盟、互相攻伐；事件含豐收、疫病、名將來投。</p>
+  <p><b>存檔</b>：3 個手動槽＋每回合自動存檔，存在本機瀏覽器。</p></div>
+  <div class="btns"><button class="gold" onclick="document.getElementById('modalOverlay').classList.remove('open')">知道了</button></div>`;
+  $("modalOverlay").classList.add("open");
+});
+renderMenu();
+</script>
+</body>
+</html>
