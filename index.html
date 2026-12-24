@@ -710,7 +710,6 @@ header button{flex:none;height:40px;min-height:40px;padding:7px 14px;font-size:1
 }
 
 /* ===== 面板定版後介面統一：間距對齊・空位利用・按鈕等高・一行不截斷 ===== */
-button{will-change:auto}
 .start-in{width:min(460px,100%);padding:34px 26px 26px}
 .start-in .title{font-size:clamp(50px,13vw,72px)}
 .start-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:2px 0 4px}
@@ -1251,6 +1250,83 @@ h2.sec{white-space:normal}
  .lord .diff .diffTrait{font-size:11px;letter-spacing:.04em}
  .lord .five b{font-size:11px}
 }
+
+/* ===== 最終檢查修正：文字不被按鈕擋、不溢出格子、按鈕等寬等高、捲動效能 ===== */
+/* 音效鍵浮在右上角：選單／介紹內容先讓出高度，標題不被壓住 */
+.menu-in{padding-top:58px}
+.intro-in{padding-top:58px}
+.intro-yr{letter-spacing:.16em;font-size:clamp(11.5px,3.4vw,13px);line-height:1.6;padding:0 4px}
+h2.sec{letter-spacing:.08em}
+h2.sec>span:first-child{white-space:nowrap;flex:none}
+.stepTag{text-align:right;min-width:0}
+@media(max-width:420px){h2.sec{font-size:15px}.stepTag{font-size:11px}}
+/* 頂欄資源：大數字（七位數）也不擠出格子 */
+.chip{gap:4px;min-width:0}
+.chip b{font-size:clamp(11.5px,3.6vw,15.5px)}
+.chip .seal{width:19px;height:19px;font-size:11.5px}
+@media(max-width:380px){.chip .seal{width:17px;height:17px;font-size:10.5px}header .date{letter-spacing:0}}
+/* 格線一律 minmax(0,1fr)：欄寬均分、內容不撐破 */
+.statGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.start-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.start-stats b{font-size:clamp(15px,4.6vw,18px)}
+.tribeBtns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.argGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.menu-btns{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+.expGrid{grid-template-columns:minmax(0,1fr)}
+/* 選項列改格線：同列等寬等高（難度／兵種／補給／器械），陣型兩欄 */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#expFormation{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{min-width:0;padding:9px 4px}
+/* 寶物庫手機固定兩欄（窄寬不再一欄巨圖） */
+.treGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:761px){.treGrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+/* 俘虜按鈕：等高、文字收進格內（索贖金額第二行） */
+.capBtns button{height:46px;min-height:46px;font-size:11.5px;padding:5px 1px;
+ white-space:normal;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center}
+/* 異民族名稱與友好標籤同一行，標籤不再被拉成整條 */
+.tribeHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tribeHead .tag{margin-left:0}
+.tribeBody .sub{overflow-wrap:anywhere}
+/* 武將詳情：五維各自成單位不被切斷 */
+.debateVs>*{min-width:0}
+.genDetailVs{grid-template-columns:minmax(0,1fr) auto minmax(0,1.12fr);gap:8px}
+.gdStats{text-align:left;font-size:14px;line-height:1.95;overflow-wrap:anywhere}
+.gdStats span{display:inline-block;white-space:nowrap;margin-right:9px}
+.gdStats b{color:var(--gold2)}
+/* 軍情速報：主圖略收高、清單多露一點，註記可換行不截斷 */
+.reportHero .actFxScene{height:150px}
+@media(max-height:540px){.reportHero .actFxScene{height:118px}}
+.reportItem{padding:9px 0}
+.reportList{padding-bottom:4px}
+.reportHeroCap b{white-space:normal;overflow-wrap:anywhere}
+.reportNote{white-space:normal;line-height:1.55}
+/* 彈窗底部按鈕列固定可按（說明／出征／戰鬥長內容免捲到底） */
+.sheet .btns{position:sticky;bottom:-20px;z-index:2;margin:16px -20px -20px;
+ padding:12px 20px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ background:linear-gradient(180deg,rgba(26,33,46,.97),#10151f);
+ border-top:1px solid rgba(201,162,39,.45);border-radius:0 0 18px 18px;
+ box-shadow:0 -12px 26px rgba(0,0,0,.55)}
+@media(max-width:380px){.sheet .btns{bottom:-18px;margin:16px -14px -18px;padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+/* 結局標題（原巢狀引號失效，改 class） */
+.endTitle{font-size:clamp(42px,13vw,56px);font-weight:900;letter-spacing:.08em;line-height:1.2;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 8px 28px rgba(0,0,0,.8)}
+/* 步驟標籤／導覽按鈕窄寬不擠字 */
+.introSteps span{padding:6px 1px}
+@media(max-width:420px){.introSteps span{font-size:10.5px}}
+.tourBtns button{font-size:clamp(12.5px,3.6vw,14px)}
+/* 面板卡片標題右註記靠右收齊 */
+.card h3>span:nth-of-type(2){margin-left:auto;text-align:right;min-width:0}
+.sheet h2{overflow-wrap:anywhere}
+.powRow .bar{flex:1;min-width:0}
+.actFxCity{overflow-wrap:anywhere}
+.ovGrid b{font-size:clamp(15px,4.8vw,17px)}
+.sitGrid b{font-size:clamp(16px,5vw,19px)}
+@media(max-width:420px){.stratRow select{font-size:12.5px}}
+@media(max-width:340px){.dipBtns.five button{font-size:11px;gap:2px;padding:7px 1px}
+ .dipBtns.five .seal{width:16px;height:16px;font-size:10.5px}}
+/* 效能：半透明面板不再逐張 backdrop-filter（捲動更順，透視效果保留） */
+.start-in,#menu .scen,#menu .lord,#scenSummary,.setupCard,.lordNote,.menu-btns{
+ backdrop-filter:none;-webkit-backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -1288,9 +1364,9 @@ h2.sec{white-space:normal}
       <h3><span class="seal">令</span>難度</h3>
       <p>影響敵軍強弱與我方資源。</p>
       <div class="seg" id="diffSeg">
-        <button type="button" data-diff="easy">輕鬆<small>資源豐厚・敵軍保守</small></button>
-        <button type="button" data-diff="normal" class="sel">標準<small>原汁原味三國</small></button>
-        <button type="button" data-diff="hard">困難<small>敵軍強盛・步步為營</small></button>
+        <button type="button" data-diff="easy">輕鬆<small>資源豐厚</small></button>
+        <button type="button" data-diff="normal" class="sel">標準<small>原汁原味</small></button>
+        <button type="button" data-diff="hard">困難<small>敵軍強盛</small></button>
       </div>
     </div>
     <div class="lordNote" aria-label="君主與隱藏君主的差別">
@@ -1607,7 +1683,7 @@ function ensureState(){
   S.captives=S.captives||[];S.bonds=S.bonds||[];S.marriages=S.marriages||[];
   S.histFired=S.histFired||[];
   if(!S.tribes){S.tribes={};TRIBES.forEach(t=>S.tribes[t.id]={rel:0,cd:0})}
-  TRIBES.forEach(t=>{if(!S.tribes[t.id])S.tribes[t.id]={rel:0,cd:0}});
+  TRIBES.forEach(t=>{if(!S.tribes[t.id])S.tribes[t.id]={rel:0,cd:0};S.tribes[t.id].rel=Math.round(S.tribes[t.id].rel||0)});
   if(!S.treasures){S.treasures={};TREASURES.forEach(t=>S.treasures[t[0]]={holder:null,vault:false,city:"luoyang"})}
   Object.values(S.cities).forEach(c=>{if(!c.engines)c.engines={ram:0,cat:0,tower:0,ladder:0}});
   S.gens.forEach(g=>{if(g.rank===undefined)g.rank=0});
@@ -1818,7 +1894,7 @@ const SCEN_BONUS={
 function bonusFor(scen,fid){
  const b=SCEN_BONUS[scen.id]||{s:[0,0,0,0,0]},e=(b.extra&&fid&&b.extra[fid])||{};
  const out={label:b.label||"",s:[0,0,0,0,0],gold:(b.gold||0)+(e.gold||0),food:(b.food||0)+(e.food||0),
-  ap:(b.ap||0)+(e.ap||0),troops:(b.troops||0)+(e.troops||0),extra:!!b.extra,hasExtra:!!(b.extra&&fid&&b.extra[fid])};
+  ap:(b.ap||0)+(e.ap||0),troops:(b.troops||0)+(e.troops||0)};
  for(let i=0;i<5;i++)out.s[i]=((b.s||[])[i]||0)+((e.s||[])[i]||0);
  return out;
 }
@@ -2255,7 +2331,7 @@ function syncSoundUI(){
     top.querySelector(".sndIco").textContent=soundMuted?"✕":"♪";
     top.querySelector(".sndTxt").textContent=soundMuted?"已靜音":"音效開";
     const gameOn=$("game").style.display==="flex";
-    const introOn=$("intro").classList.contains("open");
+    const introOn=$("intro").classList.contains("open")&&!$("intro").classList.contains("closing");
     top.style.display=(!gameOn||introOn)?"inline-flex":"none";
   }
   if(zoom){
@@ -2886,7 +2962,7 @@ function render(){
     <span class="chip ap" role="img" aria-label="行動力 ${S.ap}" title="行動力"><span class="seal" aria-hidden="true">令</span><b>${S.ap}</b></span>`;
   const sig=selCity+"|"+S.player+"|"+JSON.stringify(S.lords||{})+"|"+Object.values(S.cities).map(c=>c.owner+c.troops+(c.ambush?"!":"")).join(",");
   if(sig!==render._sig){render._sig=sig;drawMap()}else applyView();
-  renderTab();
+  if(panelOpen)renderTab();else updatePanelTitle();
 }
 const TAB_META={city:["城","城池"],gen:["將","武將"],dip:["外","外交"],strat:["計","計略"],log:["軍","軍情"]};
 function updatePanelTitle(){
@@ -2904,7 +2980,7 @@ function syncTabs(){
 let panelZoomT=null;
 function openPanel(tab){
   if(tab)curTab=tab;
-  panelOpen=true;openWin("panel");
+  panelOpen=true;openWin("panel");syncSoundUI();
   const p=$("panel");p.classList.add("zoom-cards");
   clearTimeout(panelZoomT);panelZoomT=setTimeout(()=>p.classList.remove("zoom-cards"),750);
   syncTabs();renderTab();$("tabBody").scrollTop=0;schedulePanelTour(curTab);
@@ -2927,7 +3003,7 @@ function fiveHTML(g){const L=["統","武","智","政","魅"],eff=effStats(g);
   return `<div class="five">${eff.map((v,i)=>`<span>${L[i]} <b class="${v>g.stats[i]?"up":""}">${v}</b></span>`).join("")}</div>`}
 function genRow(g,extra){
   return `<div class="genRow"><div class="pt">${portrait(g)}</div><div class="grow">
-    <div class="nm">${g.name}${g.lord?'<span class="tag">君主</span>':""}${g.custom?'<span class="tag bond">自創</span>':""}${g.child?'<span class="tag bond">子嗣</span>':""}${HIDDEN_GENS.has(g.name)?'<span class="tag hiddenTag">隱藏</span>':""}<span class="tag">${g.skill}</span>${g.rank?`<span class="tag rank">${RANKS[g.rank]}</span>`:""}</div>
+    <div class="nm">${g.name}${g.lord?'<span class="tag">君主</span>':""}${g.child?'<span class="tag bond">子嗣</span>':""}${HIDDEN_GENS.has(g.name)?'<span class="tag hiddenTag">隱藏</span>':""}<span class="tag">${g.skill}</span>${g.rank?`<span class="tag rank">${RANKS[g.rank]}</span>`:""}</div>
     <div class="sub">${g.faction==="free"?"在野":g.faction==="captive"?"俘虜":g.loc?CITY[g.loc].name+"駐守":"—"}・忠誠${Math.round(g.loyalty)}・俸祿${salary(g)}/月${heldTreasures(g.name).map(t=>`・<span style="color:#a8d8ff">${t[1]}</span>`).join("")}${spouseOf(g.name)?`・配偶${spouseOf(g.name)}`:""}${bondNames(g).length?`・絆:${bondNames(g)[0]}`:""}</div>
     <div class="sub">${SKILL_DESC[g.skillCat]||""}</div></div>${extra||""}${fiveHTML(g)}</div>`;
 }
@@ -3019,7 +3095,7 @@ function stratTab(){
   const mine=myCities();
   return `<div class="card" data-tour="strat-card"><h3><span class="seal">計</span>計略<span style="color:var(--mut);font-size:12px;letter-spacing:0">每項行動力 1</span></h3>
    <label class="fl">流言（金300）：亂敵城治安與忠誠</label>
-   <div class="stratRow" data-tour="strat-rumor"><select id="rumorSel">${enemies.map(c=>`<option value="${c.id}">${CITY[c.id].name}（${FACTIONS[c.owner].name}・治安${Math.round(c.order)}）</option>`).join("")}</select>
+   <div class="stratRow" data-tour="strat-rumor"><select id="rumorSel">${enemies.map(c=>`<option value="${c.id}">${CITY[c.id].name}・${FACTIONS[c.owner].name}・安${Math.round(c.order)}</option>`).join("")}</select>
    <button id="rumorBtn">散布流言</button></div>
    <label class="fl">埋伏（金300）：敵軍來犯先遭重創</label>
    <div class="stratRow" data-tour="strat-ambush"><select id="ambushSel">${mine.map(c=>`<option value="${c.id}">${CITY[c.id].name}${c.ambush?"（已埋伏）":""}</option>`).join("")}</select>
@@ -3038,7 +3114,7 @@ function stratTab(){
    <div class="card" data-tour="strat-power"><h3><span class="seal">勢</span>天下大勢</h3>${Object.keys(FACTIONS).filter(f=>f!=="neutral"&&facCities(f).length)
      .sort((a,b)=>facCities(b).length-facCities(a).length)
      .map(f=>`<div style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px">
-       <span class="dot" style="background:${FACTIONS[f].color}"></span><span style="flex:1">${FACTIONS[f].name}（${lordName(f)}）</span>
+       <span class="dot" style="background:${FACTIONS[f].color}"></span><span style="flex:1;min-width:0;overflow-wrap:anywhere">${FACTIONS[f].name}（${lordName(f)}）</span>
        <b class="powC" style="color:var(--gold2)">${facCities(f).length} 城</b><span class="powT" style="color:var(--mut)">兵 ${fmt(facCities(f).reduce((a,c)=>a+c.troops,0))}</span></div>`).join("")}</div>`+policyHTML()+histHTML();
 }
 function logTab(){
@@ -3790,7 +3866,7 @@ function captivesHTML(){
       <div class="capBtns">
         <button data-cap="recruit" data-name="${g.name}">招降</button>
         <button data-cap="release" data-name="${g.name}">釋放</button>
-        <button data-cap="ransom" data-name="${g.name}">索贖 ${fmt(ransom)}</button>
+        <button data-cap="ransom" data-name="${g.name}">索贖<br>${fmt(ransom)}</button>
         <button data-cap="execute" data-name="${g.name}">處斬</button>
       </div></div></div>`});
   theirs.forEach(c=>{const g=genByName(c.name);if(!g)return;
@@ -3798,7 +3874,7 @@ function captivesHTML(){
     h+=`<div class="capRow"><div class="pt">${portrait(g)}</div><div class="grow">
       <div class="nm">${g.name}<span class="tag war">被俘</span></div>
       <div class="sub">被${FACTIONS[c.holder]?FACTIONS[c.holder].name:"敵軍"}俘虜・贖回需金 ${fmt(cost)}</div>
-      <div class="capBtns three"><button data-cap="redeem" data-name="${g.name}">贖回（金${fmt(cost)}）</button></div>
+      <div class="capBtns"><button style="grid-column:1/-1" data-cap="redeem" data-name="${g.name}">贖回（金${fmt(cost)}）</button></div>
       </div></div>`});
   return h+"</div>";
 }
@@ -3836,7 +3912,7 @@ function tribesHTML(){
   return `<div class="card" data-tour="dip-tribe"><h3><span class="seal">異</span>異民族<span style="color:var(--mut);font-size:12px;letter-spacing:0">親善借兵・征伐奪寶</span></h3>
   <div class="sysGrid">${TRIBES.map(t=>{const st=S.tribes[t.id];
     return `<div class="tribeCard">${sheetImg(IMG_TRIBES,2,2,t.idx,"tribeImg")}
-    <div class="tribeBody"><b>${t.name}</b><span class="tag" style="color:${st.rel>=30?"#7fd08f":st.rel<=-30?"#f0937f":"var(--gold2)"}">友好 ${st.rel}</span>
+    <div class="tribeBody"><div class="tribeHead"><b>${t.name}</b><span class="tag" style="color:${st.rel>=30?"#7fd08f":st.rel<=-30?"#f0937f":"var(--gold2)"}">友好 ${Math.round(st.rel)}</span></div>
     <div class="sub">${t.desc}${st.cd?`・借兵冷卻 ${st.cd} 月`:""}</div>
     <div class="tribeBtns">
       <button data-tribe="gift" data-id="${t.id}">親善 600金</button>
@@ -3971,13 +4047,13 @@ function openGenDetail(name){
   const canMarry=isMine&&!spouseOf(g.name)&&lord&&!spouseOf(lord.name)&&
     ((FEMALE_GENS.has(g.name)&&!FEMALE_GENS.has(lord.name))||(FEMALE_GENS.has(lord.name)&&!FEMALE_GENS.has(g.name)));
   $("modalSheet").innerHTML=`<h2>${g.name} ${g.lord?'<span class="tag">君主</span>':""}${g.rank?`<span class="tag rank">${RANKS[g.rank]}</span>`:""}</h2>
-    <div class="debateVs"><div class="army"><div class="pt">${portrait(g)}</div><div class="nm">${g.skill}</div>
+    <div class="debateVs genDetailVs"><div class="army"><div class="pt">${portrait(g)}</div><div class="nm">${g.skill}</div>
       <div style="color:var(--mut);font-size:12px">${SKILL_DESC[g.skillCat]||""}</div></div>
       <div class="vsMid">將</div>
-      <div style="text-align:left;font-size:14px;line-height:1.9">
-        統 <b style="color:var(--gold2)">${eff[0]}</b>・武 <b style="color:var(--gold2)">${eff[1]}</b>・智 <b style="color:var(--gold2)">${eff[2]}</b><br>
-        政 <b style="color:var(--gold2)">${eff[3]}</b>・魅 <b style="color:var(--gold2)">${eff[4]}</b><br>
-        忠誠 ${Math.round(g.loyalty)}・俸祿 ${salary(g)}/月<br>
+      <div class="gdStats">
+        <span>統 <b>${eff[0]}</b></span><span>武 <b>${eff[1]}</b></span><span>智 <b>${eff[2]}</b></span>
+        <span>政 <b>${eff[3]}</b></span><span>魅 <b>${eff[4]}</b></span>
+        <span>忠誠 ${Math.round(g.loyalty)}</span><span>俸祿 ${salary(g)}/月</span><br>
         ${g.loc?CITY[g.loc].name+"駐守":""}${heldTreasures(g.name).length?"<br>寶物："+heldTreasures(g.name).map(t=>t[1]).join("、"):""}
         ${spouseOf(g.name)?"<br>配偶："+spouseOf(g.name):""}${bondNames(g).length?"<br>絆："+bondNames(g).join("、"):""}
       </div></div>
@@ -4185,7 +4261,7 @@ function doInternal(act){
   if(S.gold<cost[0]||S.food<cost[1])return toast("資源不足");
   const cityName=CITY[c.id].name;
   if(act==="employ"){
-    curTab="gen";syncTabs();renderTab();
+    curTab="gen";syncTabs();renderTab();$("tabBody").scrollTop=0;
     showActFx(act,cityName,"招攬英才","前往武將頁登用在野武將");schedulePanelTour("gen");
     return;
   }
@@ -4344,7 +4420,7 @@ function openExpedition(fromId,toId){
    ${isAlly(S.player,to.owner)?'<b style="color:#f0937f">警告：對方為同盟，開戰將破盟！</b>':""}
    ${truceLeft(S.player,to.owner)?'<b style="color:#f0937f">警告：停戰期間開戰，友好度大跌！</b>':""}</div>
    <label class="fl">主將</label>
-   <select id="expGen">${pool.map(g=>`<option value="${g.name}" ${g.name===expCtx.gen?"selected":""}>${g.name}（統${g.stats[0]} 武${g.stats[1]} 智${g.stats[2]}・${g.skill}）</option>`).join("")}</select>
+   <select id="expGen">${pool.map(g=>`<option value="${g.name}" ${g.name===expCtx.gen?"selected":""}>${g.name}（統${g.stats[0]} 武${g.stats[1]} 智${g.stats[2]}）</option>`).join("")}</select>
    <label class="fl">兵種（相剋：騎＞弓＞步＞騎）</label>
    <div class="seg" id="expUnit">
      <button data-u="inf" class="sel"><span class="seal">步</span> 步兵<br><span style="font-size:11px;color:var(--mut)">攻守均衡</span></button>
@@ -4568,7 +4644,7 @@ function renderDuel(){
         <div class="hpbar"><i style="width:${u.enHp}%;background:linear-gradient(90deg,#7b241c,#e06a55)"></i></div></div>
     </div>
     <div class="sub">第 ${u.round+1} 合・選招式：劈砍克突刺、突刺克格擋、格擋克劈砍。武力與寶物影響傷害。</div>
-    <div class="argGrid" style="grid-template-columns:repeat(3,1fr)">${DUEL_MOVES.map(m=>
+    <div class="argGrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${DUEL_MOVES.map(m=>
       `<button data-move="${m.id}">${m.name}<small>${m.desc}</small></button>`).join("")}</div>
     <div class="duelLog">${u.log.map(l=>`<div>${l}</div>`).join("")}</div>`;
   openWin("modalOverlay");
@@ -4878,7 +4954,7 @@ function endTurn(){
   /* 異民族：冷卻、友好回歸、敵對襲擾 */
   TRIBES.forEach(t=>{const st=S.tribes[t.id];if(!st)return;
     if(st.cd>0)st.cd--;
-    st.rel=clamp(st.rel+(st.rel>0?-0.6:st.rel<0?0.6:0),-100,100);
+    st.rel=clamp(Math.round(st.rel+(st.rel>0?-0.6:st.rel<0?0.6:0)),-100,100);
     if(st.rel<=-45&&Math.random()<0.3){
       const target=t.near.map(cid=>S.cities[cid]).find(c=>c&&c.owner===S.player);
       if(target){const loss=Math.round(target.troops*rnd(0.05,0.11));
@@ -4969,7 +5045,7 @@ function checkEnd(){
 function showEnd(win){
   $("modalSheet").innerHTML=`
    <div style="text-align:center;padding:8px 0">
-   <div style="font-family:"cwTeXYen","Yuanti TC","Hiragino Maru Gothic ProN","Arial Rounded MT Bold","PingFang TC","Microsoft JhengHei",sans-serif;font-size:56px;color:${win?"#e8c766":"#e06a55"}">${win?"天下統一":"霸業成空"}</div>
+   <div class="endTitle" style="color:${win?"#e8c766":"#e06a55"}">${win?"天下統一":"霸業成空"}</div>
    <p style="color:#ddd6c2;line-height:1.9;font-size:15px">${win
      ?`${S.year}年，${lordName(S.player)}掃平群雄，${CITIES.length} 城盡歸一統。<br>亂世終結，新的王朝自此而始——此乃真正的三國霸業！`
      :`${S.year}年，${FACTIONS[S.player].name}城池盡失，${lordName(S.player)}流落江湖。<br>勝敗乃兵家常事，捲土重來未可知！`}</p>
@@ -5010,7 +5086,7 @@ function renderMenu(){
   const sb=bonusFor(selScen,selLord);
   $("scenSummary").innerHTML=`${scenArt(selScen)}<div class="sumTxt"><span class="yr">${selScen.year} 年</span><b>${selScen.name}</b>
     <p>${selScen.desc}</p>
-    <span class="bonusLine">戰史加成「${sb.label}」：${bonusText(sb)}${sb.hasExtra?"（含所選君主專屬加減）":""}</span></div>`;
+    <span class="bonusLine">戰史加成「${sb.label}」：${bonusText(sb)}</span></div>`;
   const statNames=["統","武","智","政","魅"];
   const opts=lordOptions(selScen);
   const tagEl=$("lordStepTag");if(tagEl)tagEl.textContent=`第 2 步／共 2 步・${opts.length} 位君主`;
@@ -5305,7 +5381,7 @@ function goIntroStep(i){
 }
 function finishIntro(){
   introBusy=true;closeWin($("intro"));setMusic("map");
-  setTimeout(syncSoundUI,300);
+  setTimeout(syncSoundUI,340);
   toast(`${lordName(selLord)}出師！點地圖城池或下方「城池」進行內政`);
   if(pendingMapTour){pendingMapTour=false;queueMapTour()}
   setTimeout(()=>{introBusy=false},320);
@@ -5451,6 +5527,7 @@ function showTourStep(i){
   scrollTourTarget(step);placeTour();requestAnimationFrame(placeTour);
 }
 function beginTour(kind,kicker,steps){
+  clearTimeout(toastT);$("toast").classList.remove("show");
   tourKind=kind;tourSteps=steps.filter(s=>tourRect(s));
   if(!tourSteps.length){tourKind=null;return false}
   $("tourKicker").textContent=kicker;
