@@ -2917,6 +2917,11 @@ function isRemovedTreasure(t){
 }
 function liveTreasures(){return TREASURES.filter(t=>!isRemovedTreasure(t))}
 function liveTreasureCount(){return liveTreasures().length}
+/* 寶物庫只顯示我方（統一判定）：寶庫待裝備＋我方武將穿戴中；
+   散落民間／敵將／在野持有的一律隱藏，寶物庫與各處計數也只算我方。 */
+function isMyTreasure(t){const st=t&&typeof S!=="undefined"&&S&&S.treasures?S.treasures[t[0]]:null;
+ return !!(st&&!st.removed&&(st.vault||(st.holder&&(genByName(st.holder)||{}).faction===S.player)))}
+function myTreasures(){return liveTreasures().filter(isMyTreasure)}
 function dedupeExclusiveItems(){
  if(typeof S==="undefined"||!S||!S.treasures||typeof S.treasures!=="object"||Array.isArray(S.treasures))return[];
  const removed=[];
@@ -5319,15 +5324,14 @@ function genTab(){
   ensureState();
   const mine=sortGensByTier(facGens(S.player),g=>g.stats[0]+g.stats[1]);
   const free=sortGensByTier(S.gens.filter(g=>g.faction==="free"),g=>g.stats[0]+g.stats[2]);
-  const owned=TREASURES.filter(t=>{const st=S.treasures[t[0]];
-    return st&&(st.vault||(st.holder&&(genByName(st.holder)||{}).faction===S.player))}).length;
+  const owned=myTreasures().length;
   const capN=S.captives.length;
   const bondN=(S.bonds||[]).length+(S.marriages||[]).length;
   const bar=groupBar("gen","武將群組切換：武將、結絆、在野、寶物庫",[
     ["gen","將","武將",`${mine.length}人`],
     ["bond","絆","結絆",capN?`俘虜${capN}`:`絆${bondN}`],
     ["free","賢","在野",`${free.length}人`],
-    ["tre","寶","寶物庫",`${owned}/${liveTreasureCount()}件`]]);
+    ["tre","寶","寶物庫",`${owned}件`]]);
   const g=panelGroup.gen;
   if(g==="tre")return bar+treasuresHTML();
   if(g==="bond"){
@@ -5414,7 +5418,7 @@ function logTab(){
     [fmt(gens.reduce((a,g)=>a+salary(g),0))+" 金","每月俸祿"],[S.ap+" 點","行動力"],[nb.size+" 城","接壤他方城池"],
     [POLICIES[S.policy||"wang"].name+"・"+DIFFS[S.diff||"normal"].name,"施政・難度"],
     [(S.captives||[]).filter(c=>c.holder==="player").length+" 人","我方俘虜"],
-    [TREASURES.filter(t=>S.treasures&&S.treasures[t[0]]&&(S.treasures[t[0]].vault||(S.treasures[t[0]].holder&&(genByName(S.treasures[t[0]].holder)||{}).faction===S.player))).length+" / "+liveTreasureCount(),"我方寶物"],
+    [myTreasures().length+" 件","我方寶物"],
     [myCities().reduce((a,c)=>a+Object.values(c.engines||{}).reduce((x,y)=>x+y,0),0)+" 具","攻城器械"]];
   const bar=groupBar("log","軍情群組切換：概況、紀錄",[
     ["ov","勢","概況",`${S.year}年${S.month}月`],
@@ -6149,37 +6153,34 @@ function captivesHTML(){
 let treFilter="equip";
 function treasuresHTML(){
   ensureState();
-  const isMine=t=>{const st=S.treasures[t[0]];
-    return !!(st&&(st.vault||(st.holder&&(genByName(st.holder)||{}).faction===S.player)))};
-  const live=liveTreasures();
-  const owned=live.filter(isMine);
-  const equipAll=live.filter(t=>treSlotKind(t)==="equip");
-  const mountAll=live.filter(t=>treSlotKind(t)==="mount");
+  const owned=myTreasures(); /* 只顯示我方：非我方（散落／敵將／在野持有）一律隱藏 */
+  const equipAll=owned.filter(t=>treSlotKind(t)==="equip");
+  const mountAll=owned.filter(t=>treSlotKind(t)==="mount");
   const statNames=["統","武","智","政","魅"];
-  const filters=[["equip","裝備",equipAll.length+"件・我方"+equipAll.filter(isMine).length],
-    ["mount","坐騎",mountAll.length+"件・我方"+mountAll.filter(isMine).length]];
+  const filters=[["equip","裝備",equipAll.length+"件"],
+    ["mount","坐騎",mountAll.length+"件"]];
   if(!filters.some(f=>f[0]===treFilter))treFilter="equip";
-  const shown=sortTreasuresByTier(live.filter(t=>treMatchesFilter(t,treFilter)));
-  let h=`<div class="card" data-tour="gen-treasure"><h3><span class="seal">寶</span>寶物庫<span style="color:var(--mut);font-size:12px;letter-spacing:0">我方 ${owned.length} / ${live.length}件</span></h3>
+  const shown=sortTreasuresByTier(owned.filter(t=>treMatchesFilter(t,treFilter)));
+  let h=`<div class="card" data-tour="gen-treasure"><h3><span class="seal">寶</span>寶物庫<span style="color:var(--mut);font-size:12px;letter-spacing:0">我方 ${owned.length}件</span></h3>
   <div class="treFilters" role="group" aria-label="寶物分類：裝備、坐騎">${filters.map(f=>
     `<button data-trefilter="${f[0]}" class="${treFilter===f[0]?"sel":""}" aria-pressed="${treFilter===f[0]}">${f[1]}<small>${f[2]}</small></button>`).join("")}</div>`;
-  if(!shown.length)h+=`<div class="empty">此群組尚無物品。</div>`;
-  else{const card=t=>{const st=S.treasures[t[0]],mine=isMine(t),po=exclusiveGearOwner(t);
+  if(!shown.length)h+=`<div class="empty">尚無我方${treFilter==="mount"?"坐騎":"裝備"}。<br>探索或繳獲取得後顯示於此。</div>`;
+  else{const card=t=>{const st=S.treasures[t[0]],po=exclusiveGearOwner(t);
     const bonus=t[3].map((v,i)=>v?statNames[i]+"+"+v:"").filter(Boolean).join(" ");
     const setPct=po?exclusiveSetPct(po.name,st.holder):0;
     const status=po
-      ?(st.holder?"【"+st.holder+"】穿戴中"+(st.holder===po.name?"（本人）":"（非本人）")+"・"+(setPct?"套裝生效・裝備能力+"+setPct+"%":"生效中・套裝未生效"):st.vault?"我方寶庫・待裝備（任一武將・成套+10%・本人【"+po.name+"】+20%）":"散落民間・"+(CITY[st.city]?CITY[st.city].name:"未知")+"一帶")
-      :(st.holder?"【"+st.holder+"】穿戴中":st.vault?"我方寶庫・待裝備":"散落民間・"+(CITY[st.city]?CITY[st.city].name:"未知")+"一帶");
+      ?(st.holder?"【"+st.holder+"】穿戴中"+(st.holder===po.name?"（本人）":"（非本人）")+"・"+(setPct?"套裝生效・裝備能力+"+setPct+"%":"生效中・套裝未生效"):"我方寶庫・待裝備（任一武將・成套+10%・本人【"+po.name+"】+20%）")
+      :(st.holder?"【"+st.holder+"】穿戴中":"我方寶庫・待裝備");
     const tier=treDisplayTier(t);
     const catLab=treCatLabel(t);
     const btnLab=st.holder?"卸下回寶庫":"裝備武將";
-    return `<div class="treCard${mine?"":" notMine"}">${treImg(t)}<span class="treCat tier-${tier[1]}">${tier[0]}階・${catLab}</span><b style="--n:${[...t[1]].length}">${t[1]}</b><span>${bonus}</span>
+    return `<div class="treCard">${treImg(t)}<span class="treCat tier-${tier[1]}">${tier[0]}階・${catLab}</span><b style="--n:${[...t[1]].length}">${t[1]}</b><span>${bonus}</span>
       <span class="treStatus">${status}</span>
       <span>${t[4]}</span>
-      ${mine?`<div class="treBtns"><button data-tre="${st.holder?"recall":"grant"}" data-id="${t[0]}">${btnLab}</button></div>`:""}</div>`};
+      <div class="treBtns"><button data-tre="${st.holder?"recall":"grant"}" data-id="${t[0]}">${btnLab}</button></div></div>`};
     if(treFilter==="equip")h+=`<div class="treGrid">${EQUIP_CATS.map(([cat,lab])=>{
       const list=shown.filter(t=>treEquipCat(t)===cat);
-      return list.length?`<div class="treCatHead"><span class="seal">${lab[0]}</span>${lab}<small>${list.length}件・我方${list.filter(isMine).length}件・綠→藍→紫→金→紅</small></div>`+list.map(card).join(""):""}).join("")}</div>`;
+      return list.length?`<div class="treCatHead"><span class="seal">${lab[0]}</span>${lab}<small>${list.length}件・綠→藍→紫→金→紅</small></div>`+list.map(card).join(""):""}).join("")}</div>`;
     else h+=`<div class="treGrid">${shown.map(card).join("")}</div>`}
   return h+"</div>";
 }
@@ -7892,7 +7893,7 @@ $("helpBtn").addEventListener("click",()=>{
   <p><b>計略</b>　流言亂敵、埋伏迎擊；可切換施政主義、看歷史事件表。</p>
   <p><b>軍事</b>　選主將、兵種（騎＞弓＞步＞騎）、陣型、補給、攻城器械出征；糧不足會斷糧。戰中可用火計、突擊、齊射、單挑。</p>
   <p><b>面板</b>　下方五顆按鈕開面板，面板上方再分群組切換：城池（城況／軍事／內政／駐守）、武將（武將／結絆／在野／寶物庫）、外交（諸侯／異民族）、計略（計略／大勢／施政／史事）、軍情（概況／紀錄），不用一頁拉到底。</p>
-  <p><b>俘虜・寶物</b>　武將頁「結絆」處置俘虜、贖回我將；「寶物庫」共 240 件（一般名品 42 件＋專屬 198 件），上方只分<b>裝備</b>與<b>坐騎</b>兩個群組：裝備 135 件再分<b>武器 89・防具 3・珍寶 33・典籍 10</b>（刀劍槍戟弓弩歸武器，明光鎧、筒袖鎧、藤甲歸防具，玉璽珠寶與扇笛等器用歸珍寶，兵書天書歸典籍），坐騎 105 件，無漏歸類；裝備主排序武器→防具→珍寶→典籍、次排序由上而下綠→藍→紫→金→紅，坐騎由上而下綠→藍→紫→金→紅。每位武將都有<b>裝備欄</b>與<b>坐騎欄</b>（武將列表、詳情、全身立繪都看得到），<b>一人只能裝一件裝備、一匹坐騎，全部不綁定</b>：點任一武將的裝備欄或坐騎欄（列表、詳情、全身立繪皆可），即列出本將裝備中與寶物庫的道具（他人已裝備的不顯示；要轉移先到該武將或寶物庫卸下回寶庫），寶物庫的可裝備、本將裝備中的可卸下回寶庫，換裝時同欄舊件自動回寶庫。所有專屬物品不管什麼色（紅／金／紫專屬裝備與坐騎）都只能一件、全遊戲唯一一件／一匹，取得後不再重複掉落；如果超過，新增加的第二件無條件移除（各來源統一去重）。開新遊戲時綠／藍／紫將不自帶任何裝備、寶物庫不預置，紫專屬與一般名品皆須蒐集，金／紅專屬開局由本人穿戴；稱霸新征程只保留金／紅階裝備與坐騎（含金／紅專屬），綠／藍／紫階（含紫將專屬）脫下移除、不帶入。</p>
+  <p><b>俘虜・寶物</b>　武將頁「結絆」處置俘虜、贖回我將；「寶物庫」只顯示我方持有的寶物（寶庫待裝備＋我方武將穿戴中），不是我方的（散落民間、敵將或在野持有）一律隱藏不顯示，計數也只算我方；上方只分<b>裝備</b>與<b>坐騎</b>兩個群組：裝備再分<b>武器・防具・珍寶・典籍</b>（刀劍槍戟弓弩歸武器，明光鎧、筒袖鎧、藤甲歸防具，玉璽珠寶與扇笛等器用歸珍寶，兵書天書歸典籍）；裝備主排序武器→防具→珍寶→典籍、次排序由上而下綠→藍→紫→金→紅，坐騎由上而下綠→藍→紫→金→紅。每位武將都有<b>裝備欄</b>與<b>坐騎欄</b>（武將列表、詳情、全身立繪都看得到），<b>一人只能裝一件裝備、一匹坐騎，全部不綁定</b>：點任一武將的裝備欄或坐騎欄（列表、詳情、全身立繪皆可），即列出本將裝備中與寶物庫的道具（他人已裝備的不顯示；要轉移先到該武將或寶物庫卸下回寶庫），寶物庫的可裝備、本將裝備中的可卸下回寶庫，換裝時同欄舊件自動回寶庫。所有專屬物品不管什麼色（紅／金／紫專屬裝備與坐騎）都只能一件、全遊戲唯一一件／一匹，取得後不再重複掉落；如果超過，新增加的第二件無條件移除（各來源統一去重）。開新遊戲時綠／藍／紫將不自帶任何裝備、寶物庫不預置，紫專屬與一般名品皆須蒐集，金／紅專屬開局由本人穿戴；稱霸新征程只保留金／紅階裝備與坐騎（含金／紅專屬），綠／藍／紫階（含紫將專屬）脫下移除、不帶入。</p>
   <p><b>品階・專屬裝備</b>　人物、武器、坐騎皆依紅＞金＞紫＞藍＞綠整理。紅將（無雙）與金將（奇人）專屬裝備與坐騎開局由本人穿戴、不綁定，可卸下回寶庫或轉移給任一武將，本人套裝裝備能力+20%（合計加成×1.2；紅階裝備總加成 15-16、坐騎 12-13；金階裝備 12-14、坐騎 10-11）。<b>紫將（三國名將）專屬裝備（9-11）與坐騎（7-9）不自帶</b>：81 人共 162 件散落全圖，玩家蒐集入寶物庫後，可裝備給任一武將（非本人也可穿戴並顯示），裝備才生效，卸下即失效，被俘會被繳獲需重新蒐集；同一專屬裝備＋坐騎成套同穿，裝備能力+10%（合計加成×1.1、四捨五入），穿在對應專屬角色本人身上改+20%（×1.2、不疊加），少一件或不同主人混穿無套裝加成；每人只能裝一件裝備、一匹坐騎，武將列、詳情、全身立繪的裝備欄／坐騎欄內已有物品時顯示該物品名稱，沒有才顯示「裝備」／「坐騎」，點按即列出本將裝備中與寶物庫道具供裝備／卸下（他人已裝備的不顯示）。一般名品可裝備給任何武將補強藍將、綠將。</p>
   <p><b>開局</b>　選戰史→選君主（奇人「困難」「地獄」、無雙僅「地獄」難度可選；「一般」皆不可選）；選君主頁上方先選難度。城名、景色、音效於開始新遊戲時預設開啟，局內點地圖右側「工具」伸展按鈕展開後可隨時開關，再點一次收合。</p>
   <p><b>存檔</b>　結束回合自動存檔；下次按「繼續遊戲」接續。金／紅將通關累積名單另行保存：通關新征程保留累積，點「全新開始」進遊戲則清除全部記錄：目前已累積 ${loadUnlockedGens().length} 位（${unlockedGenText(loadUnlockedGens())}）。</p>
@@ -8163,7 +8164,7 @@ const PANEL_TOURS={
   {sels:['[data-tour="gen-free"] .genRow','[data-tour="gen-free"] .empty','[data-tour="gen-free"] h3'],g:"free",title:"在野人才",
    text:"「登用」禮金 500、行動力 1，成功率依框色：綠 30%・藍 20%・紫 10%・金 5%・紅 0.2%；成敗皆冷卻 1 小時。"},
   {sels:['[data-tour="gen-treasure"]'],g:"tre",title:"寶物庫",
-   text:"寶物庫只分裝備與坐騎兩群組；裝備再分武器、防具、珍寶、典籍，主排序依此序、每類內由上而下綠→藍→紫→金→紅。一人一裝備一坐騎、全部不綁定，可卸下轉移；專屬成套+10%、穿在本人身上+20%。"},
+   text:"寶物庫只顯示我方持有的寶物，不是我方的隱藏不顯示；只分裝備與坐騎兩群組；裝備再分武器、防具、珍寶、典籍，主排序依此序、每類內由上而下綠→藍→紫→金→紅。一人一裝備一坐騎、全部不綁定，可卸下轉移；專屬成套+10%、穿在本人身上+20%。"},
   PANEL_CLOSE_STEP]},
  dip:{name:"外交",steps:[
   {sel:'.genGroupBar',title:"外交群組切換",
