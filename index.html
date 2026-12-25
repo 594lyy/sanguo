@@ -1984,7 +1984,7 @@ h2.sec>span:first-child{white-space:nowrap;flex:none}
 </head>
 <body>
 
-<button id="soundBtnTop" class="soundToggleBtn" type="button" aria-pressed="true" aria-label="音效開啟中，點按靜音" title="音效開／關（設定會記住）"><span class="sndIco" aria-hidden="true">♪</span><span class="sndTxt">音效開</span></button>
+<button id="soundBtnTop" class="soundToggleBtn" type="button" aria-pressed="true" aria-label="音效開啟中，點按靜音" title="音效開／關（開始新遊戲時預設開啟）"><span class="sndIco" aria-hidden="true">♪</span><span class="sndTxt">音效開</span></button>
 <div id="startScreen"><div class="embers" aria-hidden="true"><i></i><i></i><i></i></div><div class="start-in win-zoom" id="startIn" role="dialog" aria-label="開局選擇">
   <div class="title">戰國爭霸</div>
   <div class="rule"></div>
@@ -2057,7 +2057,7 @@ h2.sec>span:first-child{white-space:nowrap;flex:none}
   <main>
     <div id="mapWrap">
       <svg id="map" viewBox="0 0 1000 860" preserveAspectRatio="xMidYMid meet" aria-label="中國地圖"></svg>
-      <div class="zoomBtns"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="縮小">－</button><button id="zoomFit" aria-label="全圖">⌂</button><button id="toggleCityNames" class="mapToggle" aria-pressed="true" aria-label="城池名稱顯示中，點按隱藏" title="城池名稱顯示／隱藏"><span class="tgLabel">城名</span><span class="tgState">顯示</span></button><button id="toggleScenery" class="mapToggle" aria-pressed="true" aria-label="景色（樹木、山、湖水和河流）顯示中，點按隱藏" title="景色（樹木、山、湖水和河流）顯示／隱藏"><span class="tgLabel">景色</span><span class="tgState">顯示</span></button><button id="toggleSound" class="mapToggle soundToggleBtn" aria-pressed="true" aria-label="音效開啟中，點按靜音" title="音效開／關（設定會記住）"><span class="tgLabel">音效</span><span class="tgState">開</span></button></div>
+      <div class="zoomBtns"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="縮小">－</button><button id="zoomFit" aria-label="全圖">⌂</button><button id="toggleCityNames" class="mapToggle" aria-pressed="true" aria-label="城池名稱顯示中，點按隱藏" title="城池名稱顯示／隱藏"><span class="tgLabel">城名</span><span class="tgState">顯示</span></button><button id="toggleScenery" class="mapToggle" aria-pressed="true" aria-label="景色（樹木、山、湖水和河流）顯示中，點按隱藏" title="景色（樹木、山、湖水和河流）顯示／隱藏"><span class="tgLabel">景色</span><span class="tgState">顯示</span></button><button id="toggleSound" class="mapToggle soundToggleBtn" aria-pressed="true" aria-label="音效開啟中，點按靜音" title="音效開／關（開始新遊戲時預設開啟）"><span class="tgLabel">音效</span><span class="tgState">開</span></button></div>
       <button id="winAgainBtn" type="button" hidden aria-label="再次進入恭喜稱霸整個戰國時代流程" title="恭喜稱霸整個戰國時代">!</button>
       <div id="mapTip">單指拖曳・雙指縮放・雙擊放大</div>
     </div>
@@ -3036,10 +3036,8 @@ function closeWin(el,after,delayAfter){el=typeof el==="string"?$(el):el;
    低弦急奏音型＋銅管衝鋒旋律＋琵琶疾掃。
    全部按鈕統一播「確定，選擇君主」confirm 聲；僅保留配樂與戰鬥／軍情事件聲。
    開局先嘗試自動播放，瀏覽器若擋下，
-   第一次點按任意處即響起；靜音設定記在 localStorage。 */
-const SOUND_KEY="sanguo_sound_v1";
+   第一次點按任意處即響起；音效預設開啟，開始新遊戲時一律回復開啟（不記住靜音）。 */
 let soundMuted=false;
-try{soundMuted=JSON.parse(localStorage.getItem(SOUND_KEY)||"null")===true}catch(e){}
 let AC=null,masterBus=null,musicBus=null,sfxBus=null,noiseBuf=null;
 let musicMode="opening",musicTimer=null,musicStep=0,musicNextT=0,musicBpm=76;
 const MUSIC_VOL={opening:.56,map:.36,battle:.46,none:0};
@@ -3564,7 +3562,7 @@ function sfx(name){
       pluck(50,t+1.6,.16,2);break;
   }
 }
-/* ---- 靜音開關（記住設定） ---- */
+/* ---- 靜音開關（開始新遊戲時預設開啟） ---- */
 function syncSoundUI(){
   const top=$("soundBtnTop"),zoom=$("toggleSound");
   if(top){
@@ -3587,16 +3585,15 @@ function syncSoundUI(){
 }
 function toggleSound(){
   soundMuted=!soundMuted;
-  try{localStorage.setItem(SOUND_KEY,JSON.stringify(soundMuted))}catch(e){}
   if(soundMuted){
     clearInterval(musicTimer);musicTimer=null;
     if(AC&&musicBus)musicBus.gain.setTargetAtTime(0,AC.currentTime,.08);
-    syncSoundUI();toast("音效已關閉・設定已記住");
+    syncSoundUI();toast("音效已關閉");
   }else{
     initAudio();
     if(AC&&AC.state==="suspended")AC.resume();
     startMusic(musicMode);
-    syncSoundUI();toast("音效已開啟・設定已記住");
+    syncSoundUI();toast("音效已開啟");
     setTimeout(()=>sfx("confirm"),60);
   }
 }
@@ -6912,7 +6909,7 @@ $("startBtn").addEventListener("click",()=>{
   if(lordPersonLocked(selLordPerson)){
     const need=LEGEND_GENS.has(selLordPerson)?"「地獄」":"「困難」或「地獄」";
     toast(`${lordLockText(selLordPerson)}，目前是「${DIFFS[selDiff].name}」難度，請改選${need}或換一位君主。`);return;}
-  setMusic("opening");pendingMapTour=true;
+  resetStartDefaults();setMusic("opening");pendingMapTour=true;
   newGame(selScen,selLord,selLordPerson,{diff:selDiff});
   if(S.carriedItems||(S.unlockedJoined&&S.unlockedJoined.length))autoSave(); /* 帶入保留物品／累積投靠將的新局立即存檔，避免關頁遺失 */
   enterGame();showIntro()});
@@ -6940,11 +6937,9 @@ $("endTurnBtn").addEventListener("click",endTurn);
 $("zoomIn").addEventListener("click",()=>zoom(0.78));
 $("zoomOut").addEventListener("click",()=>zoom(1.28));
 $("zoomFit").addEventListener("click",()=>animateView(fitTarget()));
-/* 右側切換鍵：城池名稱／景色（樹木、山、湖水和河流）顯示隱藏，設定記住（localStorage） */
-const MAP_PREF_KEY="sanguo_map_prefs_v1";
+/* 右側切換鍵：城池名稱／景色（樹木、山、湖水和河流）顯示隱藏；
+   城名、景色、音效於開始新遊戲時一律預設開啟（不記住上次關閉狀態），局內可隨時開關。 */
 let mapPrefs={cityNames:true,scenery:true};
-try{const p=JSON.parse(localStorage.getItem(MAP_PREF_KEY)||"null");
-  if(p){mapPrefs.cityNames=p.cityNames!==false;mapPrefs.scenery=p.scenery!==false}}catch(e){}
 function applyMapPrefs(){
   $("map").classList.toggle("hideCityNames",!mapPrefs.cityNames);
   $("map").classList.toggle("hideScenery",!mapPrefs.scenery);
@@ -6954,13 +6949,19 @@ function applyMapPrefs(){
     b.querySelector(".tgState").textContent=on?"顯示":"隱藏";};
   setBtn("toggleCityNames",mapPrefs.cityNames,"城池名稱");
   setBtn("toggleScenery",mapPrefs.scenery,"景色（樹木、山、湖水和河流）");
-  try{localStorage.setItem(MAP_PREF_KEY,JSON.stringify(mapPrefs))}catch(e){}
 }
 $("toggleCityNames").addEventListener("click",()=>{mapPrefs.cityNames=!mapPrefs.cityNames;applyMapPrefs();
   toast(mapPrefs.cityNames?"城池名稱：顯示":"城池名稱：隱藏")});
 $("toggleScenery").addEventListener("click",()=>{mapPrefs.scenery=!mapPrefs.scenery;applyMapPrefs();
   toast(mapPrefs.scenery?"景色（樹木、山、湖水和河流）：顯示":"景色（樹木、山、湖水和河流）：隱藏")});
 applyMapPrefs();
+/* 開始新遊戲：城名、景色、音效一律回復預設開啟 */
+function resetStartDefaults(){
+  mapPrefs.cityNames=true;mapPrefs.scenery=true;applyMapPrefs();
+  if(soundMuted){soundMuted=false;initAudio();
+    if(AC&&AC.state==="suspended")AC.resume();startMusic(musicMode)}
+  syncSoundUI();
+}
 $("helpBtn").addEventListener("click",()=>{
   $("modalSheet").innerHTML=`<h2><span class="seal">令</span> 遊戲說明</h2><div class="helpList">
   <p><b>目標</b>　統一全圖 ${CITIES.length} 城；城池盡失則敗北。佔領全部城池將跳出「恭喜稱霸整個戰國時代」，可選擇保留專屬物品進入新的征程：選擇「是」，我方全部持有的武器與坐騎卸下放回道具欄（寶物庫）並存檔，進入歷史之戰選擇，下一局開局即在道具欄；選擇「否」則留在結局畫面，查看地圖後地圖右側顯示金色驚嘆號，點擊可再次進入「恭喜稱霸整個戰國時代」流程。若本局是選<b>金將</b>（隱居奇人）或<b>紅將</b>（無雙霸主）開局並佔領全城通關，該將<b>永久累積解鎖</b>：之後每一局第一回合，已累積的金／紅將全部無條件主動投靠你（入駐主城、忠誠 100，不受難度與時代限制），可多位累積，最多金 12＋紅 6 共 18 位；本局君主若正是名單中人則不重複加入。</p>
@@ -6973,7 +6974,7 @@ $("helpBtn").addEventListener("click",()=>{
   <p><b>面板</b>　下方五顆按鈕開面板，面板上方再分群組切換：城池（城況／軍事／內政／駐守）、武將（武將／結絆／在野／寶物庫）、外交（諸侯／異民族）、計略（計略／大勢／施政／史事）、軍情（概況／紀錄），不用一頁拉到底。</p>
   <p><b>俘虜・寶物</b>　武將頁「結絆」處置俘虜、贖回我將；「寶物庫」共 204 件（一般名品 42 件＋紫將專屬 162 件），可依我方／紫專屬／全部／寶馬／神兵／典籍／珍寶器用分類查看。散落寶物到標示城池探索、攻陷該城繳獲（每城至多 3 件）、征伐異民族都有機會取得，探索與攻城優先取得我方紫將專屬；每件專屬武器坐騎全遊戲唯一一把／一匹，取得後不再重複掉落。</p>
   <p><b>品階・專屬裝備</b>　人物、武器、坐騎皆依紅＞金＞紫＞藍＞綠整理。紅將（無雙霸主）與金將（隱居奇人）專屬武器坐騎綁定本人、自動生效，本人套裝裝備能力+20%（合計加成×1.2；紅階武器總加成 15-16、坐騎 12-13；金階武器 12-14、坐騎 10-11）。<b>紫將（三國名將）專屬武器（9-11）與坐騎（7-9）不自帶</b>：81 人共 162 件散落全圖，玩家蒐集入寶物庫後，可裝備給任一武將（非本人也可穿戴並顯示），裝備才生效，卸下即失效，被俘會被繳獲需重新蒐集；同一專屬武器＋坐騎成套同穿，裝備能力+10%（合計加成×1.1、四捨五入），穿在對應專屬角色本人身上改+20%（×1.2、不疊加），少一件或不同主人混穿無套裝加成；武將列、詳情、全身立繪都會標示未蒐集／待裝備／穿戴者與套裝加成。一般名品可賞賜任何武將補強藍將、綠將。</p>
-  <p><b>開局</b>　選戰史→選君主（隱居奇人「困難」「地獄」、無雙霸主僅「地獄」難度可選；「一般」皆不可選）；選君主頁上方先選難度。</p>
+  <p><b>開局</b>　選戰史→選君主（隱居奇人「困難」「地獄」、無雙霸主僅「地獄」難度可選；「一般」皆不可選）；選君主頁上方先選難度。城名、景色、音效於開始新遊戲時預設開啟，局內可用地圖右側按鈕隨時開關。</p>
   <p><b>存檔</b>　結束回合自動存檔；下次按「繼續遊戲」接續。金／紅將通關累積名單另行永久保存，不隨新局清除：目前已累積 ${loadUnlockedGens().length} 位（${unlockedGenText(loadUnlockedGens())}）。</p>
   <p><b>導覽</b>　新局與首次開面板會介紹按鈕；下方可重看。</p></div>
   <div class="btns"><button class="gold" data-ui="replayTour">重看按鈕導覽</button>
@@ -7201,7 +7202,7 @@ const TOUR_STEPS=[
  {sel:"#zoomFit",title:"⌂ 全圖",text:"回到全圖視角。"},
  {sel:"#toggleCityNames",title:"城名（顯示／隱藏）",text:"城池名稱與兵力牌的顯示開關。"},
  {sel:"#toggleScenery",title:"景色（顯示／隱藏）",text:"樹木、山、湖水、河流的顯示開關。"},
- {sel:"#toggleSound",title:"音效（開／關）",text:"音樂與音效開關，設定會記住。"},
+ {sel:"#toggleSound",title:"音效（開／關）",text:"音樂與音效開關；開始新遊戲時城名、景色、音效預設開啟。"},
  {sel:'#tabs button[data-tab="city"]',title:"城池",text:"內政、軍械坊與出征都在這裡。"},
  {sel:'#tabs button[data-tab="gen"]',title:"武將",text:"武將、俘虜、寶物與婚姻；詳情可封官、結拜、賜婚。"},
  {sel:'#tabs button[data-tab="dip"]',title:"外交",text:"贈禮、結盟、停戰、勸降、舌戰與異民族。"},
