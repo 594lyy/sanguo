@@ -2016,6 +2016,8 @@ button.genSlot{width:100%}
 /* 操作鈕只有一顆（詳情・封官／在野登用）時整列等寬，不留半格空白；
    武將詳情只剩封官一顆時同樣整列（賞賜已移除） */
 .genActs .mini:last-child:nth-child(3){grid-column:1/-1}
+/* 登用冷卻中按鈕：停用但倒數文字要看得清 */
+.genActs .mini:disabled{opacity:.72;color:var(--mut)}
 .argGrid button:only-child{grid-column:1/-1}
 .genRow .five{display:flex;gap:5px;margin-top:8px;flex-wrap:nowrap}
 .genRow .five span{flex:1 1 0;min-width:0;text-align:center;padding:4px 2px;white-space:nowrap}
@@ -3068,6 +3070,7 @@ function ensureState(){
   S.food=Math.max(0,Math.round(num(S.food,0)));
   S.ap=clamp(Math.round(num(S.ap,0)),0,99);
   S.apBonus=clamp(Math.round(num(S.apBonus,0)),0,9);
+  S.employCdUntil=clamp(num(S.employCdUntil,0),0,Date.now()+EMPLOY_CD_MS);
   S.over=!!S.over;
   if(typeof S.startLord!=="string"||!S.startLord)
     S.startLord=(S.lords&&typeof S.lords[S.player]==="string")?S.lords[S.player]:null;
@@ -3465,6 +3468,30 @@ const BLUE_GENS=new Set((()=>{
 function genTier(name){return LEGEND_GENS.has(name)?"legend"
  :HIDDEN_GENS.has(name)?"hidden":FAMOUS_GENS.has(name)?"famous"
  :BLUE_GENS.has(name)?"blue":"general"}
+/* 在野登用成功率（依框色分級，固定機率，不受君主魅力／探索發現／五維影響）：
+   綠將30%／藍將20%／紫將10%／金將5%／紅將0.2%。
+   登用成敗皆冷卻1小時（真實時間，全域：期間不能再登用任何在野武將），
+   冷卻截止時間存入存檔（S.employCdUntil），重開遊戲不重置。 */
+const EMPLOY_CHANCE={general:30,blue:20,famous:10,hidden:5,legend:0.2};
+const EMPLOY_CD_MS=60*60*1000;
+function employChance(name){return EMPLOY_CHANCE[genTier(name)]}
+function employChanceText(name){const v=employChance(name);
+ return (Number.isInteger(v)?v:v.toFixed(1))+"%"}
+function employCdLeft(){return S?Math.max(0,(+S.employCdUntil||0)-Date.now()):0}
+function employCdText(ms){const s=Math.ceil(ms/1000);
+ return s>=60?Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒":s+"秒"}
+let employCdTimer=null;
+function syncEmployCdTimer(){
+ if(employCdTimer||!employCdLeft())return;
+ employCdTimer=setInterval(()=>{
+  const left=employCdLeft();
+  document.querySelectorAll("[data-employ-cd]").forEach(el=>{
+   el.textContent="冷卻中 剩 "+employCdText(left)});
+  if(!left){clearInterval(employCdTimer);employCdTimer=null;
+   if(S&&panelOpen&&curTab==="gen"&&panelGroup.gen==="free")renderTab();
+   else if(S)render();}
+ },1000);
+}
 
 /* ================= 工具 ================= */
 const $=id=>document.getElementById(id);
@@ -4250,7 +4277,7 @@ function newGame(scen,player,lordPerson,opts){
      gold:Math.round(Math.max(1000,6000+pc*2500+pb.gold)*D.res),food:Math.round(Math.max(3000,16000+pc*6000+pb.food)*D.res),
      ap:0,apBonus:pb.ap+D.ap,log:[],lords,toursSeen:{},over:false,winStay:false,aiGold:{},aiFood:{},
      diff,policy:"wang",startLord:lordPerson||lords[player],unlockedJoined,
-     captives:[],bonds:[],marriages:[],treasures:{},tribes:{},
+     captives:[],bonds:[],marriages:[],treasures:{},tribes:{},employCdUntil:0,
      histFired:HIST_EVENTS.filter(e=>e[0]<scen.year||(e[0]===scen.year&&e[1]<=1)).map(e=>e[2])};
   TRIBES.forEach(t=>S.tribes[t.id]={rel:ri(-10,15),cd:0});
   /* 開新遊戲裝備歸零：一人一裝備一坐騎、全部不綁定、寶物庫不預置。
@@ -4966,9 +4993,12 @@ function genTab(){
     return bar+(inner||emptyCard(`尚無俘虜、結拜與婚姻。<br>戰中俘虜敵將後在此處置；在武將「詳情・封官」可結拜、賜婚。`));
   }
   if(g==="free"){
+    const cd=employCdLeft();if(cd)syncEmployCdTimer();
     return bar+`<div class="card" data-tour="gen-free"><h3><span class="seal">賢</span>在野人才<span style="color:var(--mut);font-size:12px;letter-spacing:0">${free.length}人</span></h3>
-    ${free.length?free.map(x=>genRow(x,`<button class="mini" data-employ="${x.name}">登用</button>`)).join(""):'<div class="empty">天下英才盡入彀中</div>'}
-    <div style="color:var(--mut);font-size:12.5px;margin-top:6px">探索遇將機率：綠 65%・藍 3%・紫 5%・金 1%（紅將遇不到）；發現人才可提高登用成功率。</div></div>`;
+    ${free.length?free.map(x=>genRow(x,cd
+      ?`<button class="mini" disabled data-employ-cd>冷卻中 剩 ${employCdText(cd)}</button>`
+      :`<button class="mini" data-employ="${x.name}">登用 ${employChanceText(x.name)}</button>`)).join(""):'<div class="empty">天下英才盡入彀中</div>'}
+    <div style="color:var(--mut);font-size:12.5px;line-height:1.7;margin-top:6px">登用成功率：綠 30%・藍 20%・紫 10%・金 5%・紅 0.2%（禮金 500・行動力 1）；成敗皆冷卻 1 小時${cd?`，<span data-employ-cd>冷卻中 剩 ${employCdText(cd)}</span>`:""}。<br>探索遇將機率：綠 65%・藍 3%・紫 5%・金 1%（紅將遇不到）。</div></div>`;
   }
   return bar+`<div class="card" data-tour="gen-mine"><h3><span class="seal">將</span>我方武將<span style="color:var(--mut);font-size:12px;letter-spacing:0">${mine.length}人・月俸 ${fmt(mine.reduce((a,x)=>a+salary(x),0))}金</span></h3>
     ${mine.map(x=>genRow(x,`<button class="mini" data-gendetail="${x.name}">${x.lord?"詳情":"詳情・封官"}</button>`)).join("")}</div>`;
@@ -6315,9 +6345,9 @@ function doInternal(act){
     const meetTier=roll<0.65?"general":roll<0.68?"blue":roll<0.73?"famous":roll<0.74?"hidden":null;
     if(meetTier){
       const pool=free.filter(g=>genTier(g.name)===meetTier);
-      if(pool.length){const g=pool[ri(0,pool.length-1)];g.exploreBonus=25;
-        addLog(`探索${cityName}，發現人才【${g.name}】！登用成功率大增。`);
-        delta=`發現【${g.name}】`;sub="登用成功率大增・行動力 -1";}
+      if(pool.length){const g=pool[ri(0,pool.length-1)];
+        addLog(`探索${cityName}，發現人才【${g.name}】！可至武將頁「在野」登用，成功率 ${employChanceText(g.name)}。`);
+        delta=`發現【${g.name}】`;sub=`登用成功率 ${employChanceText(g.name)}・行動力 -1`;}
       else{delta="一無所獲";sub="未遇人才・行動力 -1";tone="bad";}
     }
     else if(roll<0.74+0.26*25/55){
@@ -6344,22 +6374,25 @@ function doInternal(act){
 function tryEmploy(name){
   const g=genByName(name);if(!g||g.faction!=="free")return;
   if(!myCities().length)return toast("我方已無城池，無法登用");
+  if(employCdLeft())return toast("登用冷卻中，剩 "+employCdText(employCdLeft()));
   if(S.gold<500)return toast("登用需禮金 500");
   if(!spendAP(1))return;
   S.gold-=500;
-  const lord=genByName(lordName(S.player));
-  const chance=clamp(28+(lord?effStat(lord,4)-60:0)+(g.exploreBonus||0)-Math.max(0,(g.stats[0]+g.stats[2]-150)/3),8,95);
+  /* 固定成功率依框色判定；成敗皆冷卻1小時，立即存檔防重開繞過 */
+  const chance=employChance(g.name),chanceTxt=employChanceText(g.name);
+  S.employCdUntil=Date.now()+EMPLOY_CD_MS;
   if(Math.random()*100<chance){
-    g.faction=S.player;g.loyalty=ri(78,92);g.exploreBonus=0;
+    g.faction=S.player;g.loyalty=ri(78,92);
     g.loc=myCities()[0].id;
     addLog(`【${g.name}】感念${lordName(S.player)}誠意，欣然出仕！`);
-    render();
+    autoSave();render();syncEmployCdTimer();
     showActFx("employ",`招賢館・${CITY[g.loc].name}`,`【${g.name}】出仕！`,
-      `忠誠 ${Math.round(g.loyalty)}・禮金 -500・行動力 -1`);
+      `成功率${chanceTxt}・忠誠${Math.round(g.loyalty)}・禮金-500・行動-1・冷卻1小時`);
   }else{
-    render();
+    addLog(`登用【${g.name}】未果，對方婉拒出仕。`);
+    autoSave();render();syncEmployCdTimer();
     showActFx("employ","招賢館",`【${g.name}】婉拒`,
-      `成功率約 ${Math.round(chance)}%・先探索可提高・行動力 -1`,{tone:"bad"});
+      `成功率${chanceTxt}・禮金-500・行動-1・冷卻1小時`,{tone:"bad"});
   }
 }
 function doDiplomacy(kind,f){
@@ -6857,13 +6890,15 @@ function aiTurn(){
       c.train=clamp(c.train+rnd(0,2),0,100);
       if(c.troops<9000&&Math.random()<0.55)c.troops+=Math.round(ri(500,1300)*DIFFS[S.diff||"normal"].aiTroops);
     });
-    // 登用在野
+    // 登用在野（成功率與玩家相同，依框色：綠30／藍20／紫10／金5／紅0.2）
     const free=S.gens.filter(g=>g.faction==="free");
     const home=facCities(f)[0];
     if(free.length&&home&&Math.random()<0.16){
       const g=free[ri(0,free.length-1)];
-      g.faction=f;g.loyalty=ri(70,90);g.loc=home.id;
-      addLog(`【${g.name}】出仕${FACTIONS[f].name}。`);
+      if(Math.random()*100<employChance(g.name)){
+        g.faction=f;g.loyalty=ri(70,90);g.loc=home.id;
+        addLog(`【${g.name}】出仕${FACTIONS[f].name}。`);
+      }
     }
     // 外交漂移（變化明顯者記入軍情，同一對勢力每月只報一次）
     if(Math.random()<0.3){const other=facs[ri(0,facs.length-1)];
@@ -7476,7 +7511,7 @@ $("helpBtn").addEventListener("click",()=>{
   <p><b>目標</b>　統一全圖 ${CITIES.length} 城；城池盡失則敗北。佔領全部城池將跳出「恭喜稱霸整個戰國時代」，可選擇保留專屬物品進入新的征程：選擇「是」，只保留金／紅階裝備與坐騎（含金／紅專屬），卸下放回道具欄（寶物庫）並存檔，進入歷史之戰選擇，下一局開局即在道具欄，可再裝備給任一武將；之前取得的綠／藍／紫階裝備與坐騎（含紫將專屬）通通脫下並移除，不帶入新征程，新局散落各地可重新蒐集；選擇「否」則留在結局畫面，查看地圖後地圖右側顯示金色驚嘆號，點擊可再次進入「恭喜稱霸整個戰國時代」流程。若本局是選<b>金將</b>（奇人）或<b>紅將</b>（無雙）開局並佔領全城通關，該將<b>永久累積解鎖</b>：之後每一局第一回合，已累積的金／紅將全部無條件主動投靠你（入駐主城、忠誠 100，不受難度與時代限制），可多位累積，最多金 12＋紅 6 共 18 位；本局君主若正是名單中人則不重複加入。</p>
   <p><b>回合</b>　每月行動力回復；內政／外交／計略耗 1，出征耗 2。「結束回合」結算收入、糧耗與 AI 行動，並自動存檔。</p>
   <p><b>內政</b>　勸農增糧、興商增金、安民穩治安、築城強城防、徵兵、訓練、探索、登用。秋收（9–10月）糧收加倍。</p>
-  <p><b>武將</b>　探索遇將機率：綠將 65%、藍將 3%、紫將 5%、金將 1%，紅將遇不到，其餘不遇將（改遇寶物、糧倉或一無所獲）；抽中顏色若無在野武將，本次落空不改抽。發現人才後登用成功率大增。詳情可封官、結拜、賜婚。</p>
+  <p><b>武將</b>　探索遇將機率：綠將 65%、藍將 3%、紫將 5%、金將 1%，紅將遇不到，其餘不遇將（改遇寶物、糧倉或一無所獲）；抽中顏色若無在野武將，本次落空不改抽。在野登用成功率依框色固定：綠將 30%、藍將 20%、紫將 10%、金將 5%、紅將 0.2%（禮金 500、行動力 1），成敗皆冷卻 1 小時（真實時間，期間不能再登用任何人，存檔保留）。詳情可封官、結拜、賜婚。</p>
   <p><b>外交</b>　贈禮、結盟、停戰、勸降、舌戰；親善異民族可借兵。破盟開戰，友好大跌。</p>
   <p><b>計略</b>　流言亂敵、埋伏迎擊；可切換施政主義、看歷史事件表。</p>
   <p><b>軍事</b>　選主將、兵種（騎＞弓＞步＞騎）、陣型、補給、攻城器械出征；糧不足會斷糧。戰中可用火計、突擊、齊射、單挑。</p>
@@ -7572,17 +7607,17 @@ tao:{quote:"「老夫守徐州多年，只求百姓安居。誰若犯我徐州�
 韓信:{quote:"「韓信將兵，多多益善。明修棧道、暗渡陳倉——天下棋局，盡在我掌中！」",tip:"無雙：統率與智力雙絕，騎兵戰力大增。先以計略與外交孤立強敵，再集中大軍分路包抄，以多打少逐個擊破。"},
 白起:{quote:"「長平一戰，天下震動。我白起用兵，不求勝名，只求全殲——犯我軍威者，一個不留！」",tip:"無雙：統率極高、步兵戰力強悍，殲滅戰是拿手好戲。先築城屯糧、誘敵深入，再集中兵力圍殲敵軍主力，速戰速決。"},
 孫武:{quote:"「兵者，詭道也。知彼知己，百戰不殆——隨我用兵，勝負在開戰之前便已定下！」",tip:"無雙：統智雙滿，火計成功率大增。善用地形與計略以弱勝強，先擾亂敵境、再出精兵攻其要害，不戰而屈人之兵。"},
-姜子牙:{quote:"「太公在此，諸神退位。封神榜在手、打神鞭在握——老夫助你興王業、定天下！」",tip:"無雙：智政魅三絕，內政、外交、登用皆事半功倍。先經營城池、廣納賢才、結盟自保，國力與人才齊備後再圖霸業。"},
+姜子牙:{quote:"「太公在此，諸神退位。封神榜在手、打神鞭在握——老夫助你興王業、定天下！」",tip:"無雙：智政魅三絕，內政、外交皆事半功倍。先經營城池、廣納賢才、結盟自保，國力與人才齊備後再圖霸業。"},
 蚩尤:{quote:"「九黎戰神蚩尤在此！銅頭鐵額、刀槍不入——隨我踏平中原，讓天下人記住戰神之名！」",tip:"無雙：武力滿格、魅力超凡，單挑無雙。地盤雖偏，先集中精兵攻取鄰近城池擴充版圖，用戰神威名登用在野猛將。"},
 左慈:{quote:"「貧道左慈，遁甲天書在手，戲弄諸侯如探囊取物。今日既掌兵權，便教天下人看看，方士也能定乾坤！」",tip:"奇人：智力冠絕、魅力超凡，火計與計略是你的殺手鐧。先用計略擾亂鄰敵、登用在野名士，再集中精兵逐個擊破，切勿與強敵正面消耗。"},
 于吉:{quote:"「太平清領道，濟世救人。信眾遍及江東，民心即是兵力——隨貧道起兵，推翻這亂世！」",tip:"奇人：魅力與治安加成出眾，安民屯糧事半功倍。先鞏固地盤、廣納信眾與人才，民心穩固後再出兵擴充。"},
 華佗:{quote:"「醫者仁心，天下百姓皆是病患。這亂世的病，藥石難醫，唯有以仁政與良將，方能根治！」",tip:"奇人：智政雙高、商業外交見長。先經營內政、登用人才、結盟自保，用富庶與人才優勢慢慢蠶食弱鄰。"},
 管輅:{quote:"「卜筮先知，吉凶在我。敵軍未動，我已算盡其謀——此戰，未打先勝三分！」",tip:"奇人：智力極高，火計成功率大增。善用計略與火攻以弱勝強，先擾亂敵境民心與忠誠，再出精兵攻其弱城。"},
-司馬徽:{quote:"「水鏡先生不問世事多年，今日既出山，便要為天下蒼生，選一條生路。臥龍鳳雛，皆出我門下！」",tip:"奇人：魅力與智力俱佳，登用人才成功率極高。先探索尋訪在野英才、廣納賢士，人才齊聚後再圖霸業。"},
+司馬徽:{quote:"「水鏡先生不問世事多年，今日既出山，便要為天下蒼生，選一條生路。臥龍鳳雛，皆出我門下！」",tip:"奇人：魅力與智力俱佳，外交與計略見長。先探索尋訪在野英才、廣納賢士，人才齊聚後再圖霸業。"},
 黃承彥:{quote:"「沔南黃承彥，雖是山野之人，卻也知天下大勢。我那女婿諸葛亮，尚要喚我一聲岳丈！」",tip:"奇人：政智均衡、內政見長。先經營城池、築城屯糧，登用荊州人才，守住門戶再伺機擴充。"},
 龐德公:{quote:"「鹿門山中一老翁，本不問世事。既被推為君主，便以隱士之智，保一方百姓平安。」",tip:"奇人：治安與民心安定見長。先安民勸農、積蓄糧草，結盟自保，待鄰敵兩敗俱傷再出兵。"},
 張仲景:{quote:"「傷寒雜病，皆可醫治；天下大亂，亦需良方。隨我整頓內政，先救百姓，再定天下！」",tip:"奇人：政智雙高，內政與外交見長。先勸農興商、安民築城，國力充盈後再圖擴充。"},
-許劭:{quote:"「月旦評下，天下人物無所遁形。誰是英雄、誰是奸雄，我許劭一眼便知——用人之道，在我掌握！」",tip:"奇人：識人登用見長。先探索尋訪在野英才、廣納賢士，用人才優勢彌補地盤不足。"},
+許劭:{quote:"「月旦評下，天下人物無所遁形。誰是英雄、誰是奸雄，我許劭一眼便知——用人之道，在我掌握！」",tip:"奇人：識人見長。先探索尋訪在野英才、廣納賢士，用人才優勢彌補地盤不足。"},
 禰衡:{quote:"「擊鼓罵曹，快哉！天下諸侯，皆是碌碌之輩——今日我禰衡掌兵，便教他們看看狂士的霸業！」",tip:"奇人：魅力出眾卻地盤薄弱。先結盟自保、登用人才，集中精兵攻取弱城，切勿四面樹敵。"},
 嵇康:{quote:"「廣陵散絕，世間再無知音。既掌兵權，便以琴心劍膽，護這一方清淨。」",tip:"奇人：魅力冠絕、智力超凡。先登用名士、經營內政，用外交與計略周旋強敵，伺機擴充。"},
 阮籍:{quote:"「青白眼看盡天下人，唯有酒與自由不可辜負。今日領兵，不過是醉裡挑燈看劍罷了。」",tip:"奇人：智魅雙高。先結盟自保、登用人才，用計略擾亂鄰敵，再集中兵力逐個擊破。"},
@@ -7593,7 +7628,7 @@ tao:{quote:"「老夫守徐州多年，只求百姓安居。誰若犯我徐州�
 關羽:{quote:"「關某青龍偃月刀在此，過五關斬六將，天下英雄誰敢一戰！義之所在，雖千萬人吾往矣！」",tip:"武聖親征：統武俱佳、單挑無敵。先整軍屯糧，集中精兵攻取弱城，單挑斬將振軍威，但切勿孤軍深入。"},
 張飛:{quote:"「燕人張翼德在此！誰敢與我決一死戰！長坂坡前一聲吼，嚇退曹操百萬兵！」",tip:"萬人敵：武力冠絕、單挑見長。先安民屯糧穩住後方，集中精兵正面擊破鄰敵，勿因酒誤事、勿輕敵冒進。"},
 趙雲:{quote:"「常山趙子龍，一身是膽！長坂坡七進七出，今日領軍，必護主公基業周全！」",tip:"統武俱佳、騎兵精銳。先經營地盤、登用人才，用騎兵突擊攻取弱城，進退自如。"},
-貂蟬:{quote:"「閉月之貌，亦可傾國傾城。連環計已成，天下英雄，皆在我掌中——今日，換我來掌這天下！」",tip:"魅力冠絕天下，商業外交與登用人才事半功倍。先結盟周旋強敵、廣納賢士，用外交孤立對手，再集中兵力逐個擊破。"},
+貂蟬:{quote:"「閉月之貌，亦可傾國傾城。連環計已成，天下英雄，皆在我掌中——今日，換我來掌這天下！」",tip:"魅力冠絕天下，商業外交事半功倍。先結盟周旋強敵、廣納賢士，用外交孤立對手，再集中兵力逐個擊破。"},
 姜維:{quote:"「麒麟兒姜維，繼承丞相遺志。九伐中原，雖九死其猶未悔——蜀漢的旗幟，絕不能倒！」",tip:"統武智俱佳。先與盟友修好、屯糧練兵，集中精兵攻取雍涼門戶，糧道務必先經營。"},
 鄧艾:{quote:"「偷渡陰平，裹氈滾崖，鄧艾一生只打奇戰。今日領軍，必出奇制勝！」",tip:"統智俱佳、步兵見長。先攻門戶要城、集中精兵奇襲弱點，速戰速決。"},
 鍾會:{quote:"「滅蜀先鋒鍾會，才氣縱橫。天下棋局，我要做最後的贏家！」",tip:"統智雙高、火計見長。先經營內政、結好一方，集中大軍逐個擊破，提防盟友反噬。"},
@@ -7745,11 +7780,11 @@ const PANEL_TOURS={
   {sel:'.genGroupBar',title:"武將群組切換",
    text:"上方四顆按鈕切換群組：「武將」我方名將（每人有裝備欄與坐騎欄）、「結絆」俘虜與結拜婚姻、「在野」登用人才、「寶物庫」只分裝備與坐騎兩群組，一人一裝備一坐騎、全部不綁定（成套+10%、本人+20%）。"},
   {sels:['[data-tour="gen-mine"] .genRow','[data-tour="gen-mine"] h3'],g:"gen",title:"我方武將",
-   text:"五維：統帶兵、武戰力、智計略、政內政、魅外交登用。每位武將只能裝一件裝備、一匹坐騎，點裝備欄或坐騎欄即可查看本將裝備中與寶物庫道具、裝備或卸下（他人已裝備的不顯示）。"},
+   text:"五維：統帶兵、武戰力、智計略、政內政、魅外交。每位武將只能裝一件裝備、一匹坐騎，點裝備欄或坐騎欄即可查看本將裝備中與寶物庫道具、裝備或卸下（他人已裝備的不顯示）。"},
   {sels:['[data-tour="gen-captive"]','[data-tour="gen-bond"]'],g:"bond",title:"俘虜・絆",
    text:"處置俘虜、贖回我將；結拜婚姻升戰力與忠誠，可育子嗣。裝備與坐騎在「寶物庫」群組裝備給武將。"},
   {sels:['[data-tour="gen-free"] .genRow','[data-tour="gen-free"] .empty','[data-tour="gen-free"] h3'],g:"free",title:"在野人才",
-   text:"「登用」禮金 500、行動力 1。先探索發現人才，成功率大增。"},
+   text:"「登用」禮金 500、行動力 1，成功率依框色：綠 30%・藍 20%・紫 10%・金 5%・紅 0.2%；成敗皆冷卻 1 小時。"},
   {sels:['[data-tour="gen-treasure"]'],g:"tre",title:"寶物庫",
    text:"寶物庫只分裝備與坐騎兩群組；裝備再分武器、防具、珍寶、典籍，主排序依此序、每類內由上而下綠→藍→紫→金→紅。一人一裝備一坐騎、全部不綁定，可卸下轉移；專屬成套+10%、穿在本人身上+20%。"},
   PANEL_CLOSE_STEP]},
