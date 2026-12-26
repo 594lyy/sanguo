@@ -2688,13 +2688,13 @@ Object.keys(EXCLUSIVE_GEAR).forEach((name,gi)=>{
  EXCLUSIVE_GEAR_OWNER[wId]={name,kind:"weapon",tier:g.tier,label:g.label};
  EXCLUSIVE_GEAR_OWNER[mId]={name,kind:"mount",tier:g.tier,label:g.label};
  EXCLUSIVE_GEAR_ID[name+"|weapon"]=wId;EXCLUSIVE_GEAR_ID[name+"|mount"]=mId;
- const start=g.tier==="purple"
-   ?"不自帶：蒐集後可裝備給任一武將。"
-   :"開局由本人穿戴，不綁定：可卸下回寶庫、轉移裝備給任一武將；被俘會被繳獲。";
- const setTxt=kind=>"與【"+name+"】專屬"+(kind==="weapon"?"坐騎":"裝備")+"成套同穿，裝備能力+10%，穿在【"+name+"】本人身上改+20%，少一件無套裝加成。";
+ /* 專屬裝備說明只留辨識一行：開局穿戴／不自帶／不綁定轉移／被俘繳獲／
+    成套加成等規則贅述不再寫進物品說明（紅／金／紫全部比照，功能不變；
+    規則見遊戲說明，套裝是否生效看卡片狀態行）。坐騎說明只寫來源／歷史，
+    一般名品說明本就是典故，全部物品皆無此贅述。 */
  TREASURES.push(
   [wId,g.weaponName,(pi>=0?pi:gi)%12,g.weapon.slice(),
-   "【"+name+"】"+g.label+"階專屬裝備，全遊戲唯一一件、不重複掉落。"+start+setTxt("weapon"),
+   "【"+name+"】"+g.label+"階專屬裝備，全遊戲唯一一件、不重複掉落。",
    g.tier==="purple"?[]:[name],"weapons","exclusive"],
   [mId,g.mountName,((pi>=0?pi:gi)+5)%12,g.mount.slice(),
    MOUNT_LORE[name]||("相傳為【"+name+"】生前愛騎，隨他征戰四方，後世民間仍傳其名。"),
@@ -3512,12 +3512,18 @@ function genTier(name){return LEGEND_GENS.has(name)?"legend"
  :BLUE_GENS.has(name)?"blue":"general"}
 /* 武將列表統一排序（全部列表共用，不逐處各自排）：紅將＞金將＞紫將＞藍將＞綠將，
    同階再依指定能力鍵（預設五維總和）由高至低，再同分依原順序。
-   適用：我方武將、在野、城池駐守、俘虜、出征主將、裝備給武將、全身立繪左右切換等。 */
+   適用：我方武將、城池駐守、俘虜、出征主將、裝備給武將、全身立繪左右切換等。
+   例外：在野清單依使用者指定由上而下綠將→藍將→紫將→金將→紅將
+   （sortFreeGensByTier，同階仍依能力高低）；在野全身立繪左右切換與在野清單同序。 */
 const GEN_TIER_ORDER={legend:0,hidden:1,famous:2,blue:3,general:4};
+const GEN_TIER_ORDER_FREE={general:0,blue:1,famous:2,hidden:3,legend:4};
 function genTierRank(name){return GEN_TIER_ORDER[genTier(name)]}
 function sortGensByTier(list,key){
  const k=key||(g=>g.stats.reduce((t,v)=>t+v,0));
  return list.slice().sort((a,b)=>genTierRank(a.name)-genTierRank(b.name)||k(b)-k(a));}
+function sortFreeGensByTier(list,key){
+ const k=key||(g=>g.stats.reduce((t,v)=>t+v,0));
+ return list.slice().sort((a,b)=>GEN_TIER_ORDER_FREE[genTier(a.name)]-GEN_TIER_ORDER_FREE[genTier(b.name)]||k(b)-k(a));}
 function sortGenNamesByTier(names){
  return names.slice().sort((a,b)=>genTierRank(a)-genTierRank(b));}
 /* 在野登用成功率（依框色分級，固定機率，不受君主魅力／探索發現／五維影響）：
@@ -5323,7 +5329,7 @@ function cityTab(){
 function genTab(){
   ensureState();
   const mine=sortGensByTier(facGens(S.player),g=>g.stats[0]+g.stats[1]);
-  const free=sortGensByTier(S.gens.filter(g=>g.faction==="free"),g=>g.stats[0]+g.stats[2]);
+  const free=sortFreeGensByTier(S.gens.filter(g=>g.faction==="free"),g=>g.stats[0]+g.stats[2]);
   const owned=myTreasures().length;
   const capN=S.captives.length;
   const bondN=(S.bonds||[]).length+(S.marriages||[]).length;
@@ -6328,7 +6334,7 @@ function doTreasure(kind,id){
   if(!gens.length)return toast("我方尚無武將可裝備");
   $("modalSheet").innerHTML=`<h2><span class="seal">寶</span> 裝備【${t[1]}】<span class="tag">${treSlotKind(t)==="mount"?"坐騎欄":treEquipCatLabel(t)+"・裝備欄"}</span></h2>
     ${treImg(t,"sheetImg treSheetImg")}
-    <div class="sub">${t[4]}<br>加成：${t[3].map((v,i)=>v?["統","武","智","政","魅"][i]+"+"+v:"").filter(Boolean).join(" ")}。每人只能裝一件裝備、一匹坐騎，換裝時同欄舊件自動回寶庫。${po?"裝備後立即生效，卸下即失效。與同一專屬"+(po.kind==="mount"?"裝備":"坐騎")+"成套同穿，裝備能力+10%；穿在對應專屬角色【"+po.name+"】本人身上改+20%；少一件無套裝加成。":"裝備到武將"+treSlotLabel(t)+"欄後立即生效，卸下回寶庫；忠誠提升。"}</div>
+    <div class="sub">${t[4]}<br>加成：${t[3].map((v,i)=>v?["統","武","智","政","魅"][i]+"+"+v:"").filter(Boolean).join(" ")}</div>
     <label class="fl">${po?"裝備給（任一武將・本人成套+20%・他人成套+10%）":"裝備給（任一武將）"}</label>
     <select id="treGrantSel">${gens.map(g=>{const cur=slotOccupant(g.name,treSlotKind(t),t[0]);
       return `<option value="${g.name}">${g.name}${po&&g.name===po.name?"（專屬本人・成套+20%）":po?"（非本人・成套+10%）":""}${cur?"・現裝【"+cur[1]+"】將換下回寶庫":""}（統${effStat(g,0)} 武${effStat(g,1)} 智${effStat(g,2)}・忠誠${Math.round(g.loyalty)}）</option>`}).join("")}</select>
@@ -7888,13 +7894,13 @@ $("helpBtn").addEventListener("click",()=>{
   <p><b>目標</b>　統一全圖 ${CITIES.length} 城；城池盡失則敗北。佔領全部城池將跳出「恭喜稱霸整個戰國時代」，可選擇保留專屬物品進入新的征程：選擇「是」，只保留金／紅階裝備與坐騎（含金／紅專屬），卸下放回道具欄（寶物庫）並存檔，進入歷史之戰選擇，下一局開局即在道具欄，可再裝備給任一武將；之前取得的綠／藍／紫階裝備與坐騎（含紫將專屬）通通脫下並移除，不帶入新征程，新局散落各地可重新蒐集；選擇「否」則留在結局畫面，查看地圖後地圖右側顯示金色驚嘆號，點擊可再次進入「恭喜稱霸整個戰國時代」流程。若本局是選<b>金將</b>（奇人）或<b>紅將</b>（無雙）開局並佔領全城通關，該將<b>累積解鎖</b>：只有佔領全城通關後選「是，進入新征程」開啟的下一局才保留累積，第一回合已累積的金／紅將全部無條件主動投靠你（入駐主城、忠誠 100，不受難度與時代限制），可多位累積，最多金 12＋紅 6 共 18 位；本局君主若正是名單中人則不重複加入。若改從開局畫面點「全新開始」進遊戲，則清除之前全部金／紅將記錄，本局不投靠，須再次佔領全城通關並進入新征程才重新累積。</p>
   <p><b>回合</b>　每月行動力回復；內政／外交／計略耗 1，出征耗 2。「結束回合」結算收入、糧耗與 AI 行動，並自動存檔。</p>
   <p><b>內政</b>　勸農增糧、興商增金、安民穩治安、築城強城防、徵兵、訓練、探索、登用。秋收（9–10月）糧收加倍。</p>
-  <p><b>武將</b>　全部武將列表（我方、在野、駐守、俘虜、出征主將、裝備給武將等）一律依<b>紅將＞金將＞紫將＞藍將＞綠將</b>排序，同階再依能力高低。探索遇將機率：綠將 65%、藍將 3%、紫將 5%、金將 1%，紅將遇不到，其餘不遇將（改遇寶物、糧倉或一無所獲）；抽中顏色若無在野武將，本次落空不改抽。在野登用成功率依框色固定：綠將 30%、藍將 20%、紫將 10%、金將 5%、紅將 0.2%（禮金 500、行動力 1），成敗皆冷卻 1 小時（真實時間，期間不能再登用任何人，存檔保留）。詳情可封官、結拜、賜婚。</p>
+  <p><b>武將</b>　武將列表（我方、駐守、俘虜、出征主將、裝備給武將等）依<b>紅將＞金將＞紫將＞藍將＞綠將</b>排序；<b>在野</b>清單由上而下依<b>綠將→藍將→紫將→金將→紅將</b>排序，同階再依能力高低。探索遇將機率：綠將 65%、藍將 3%、紫將 5%、金將 1%，紅將遇不到，其餘不遇將（改遇寶物、糧倉或一無所獲）；抽中顏色若無在野武將，本次落空不改抽。在野登用成功率依框色固定：綠將 30%、藍將 20%、紫將 10%、金將 5%、紅將 0.2%（禮金 500、行動力 1），成敗皆冷卻 1 小時（真實時間，期間不能再登用任何人，存檔保留）。詳情可封官、結拜、賜婚。</p>
   <p><b>外交</b>　贈禮、結盟、停戰、勸降、舌戰；親善異民族可借兵。破盟開戰，友好大跌。</p>
   <p><b>計略</b>　流言亂敵、埋伏迎擊；可切換施政主義、看歷史事件表。</p>
   <p><b>軍事</b>　選主將、兵種（騎＞弓＞步＞騎）、陣型、補給、攻城器械出征；糧不足會斷糧。戰中可用火計、突擊、齊射、單挑。</p>
   <p><b>面板</b>　下方五顆按鈕開面板，面板上方再分群組切換：城池（城況／軍事／內政／駐守）、武將（武將／結絆／在野／寶物庫）、外交（諸侯／異民族）、計略（計略／大勢／施政／史事）、軍情（概況／紀錄），不用一頁拉到底。</p>
   <p><b>俘虜・寶物</b>　武將頁「結絆」處置俘虜、贖回我將；「寶物庫」只顯示我方持有的寶物（寶庫待裝備＋我方武將穿戴中），不是我方的（散落民間、敵將或在野持有）一律隱藏不顯示，計數也只算我方；上方只分<b>裝備</b>與<b>坐騎</b>兩個群組：裝備再分<b>武器・防具・珍寶・典籍</b>（刀劍槍戟弓弩歸武器，明光鎧、筒袖鎧、藤甲歸防具，玉璽珠寶與扇笛等器用歸珍寶，兵書天書歸典籍）；裝備主排序武器→防具→珍寶→典籍、次排序由上而下綠→藍→紫→金→紅，坐騎由上而下綠→藍→紫→金→紅。每位武將都有<b>裝備欄</b>與<b>坐騎欄</b>（武將列表、詳情、全身立繪都看得到），<b>一人只能裝一件裝備、一匹坐騎，全部不綁定</b>：點任一武將的裝備欄或坐騎欄（列表、詳情、全身立繪皆可），即列出本將裝備中與寶物庫的道具（他人已裝備的不顯示；要轉移先到該武將或寶物庫卸下回寶庫），寶物庫的可裝備、本將裝備中的可卸下回寶庫，換裝時同欄舊件自動回寶庫。所有專屬物品不管什麼色（紅／金／紫專屬裝備與坐騎）都只能一件、全遊戲唯一一件／一匹，取得後不再重複掉落；如果超過，新增加的第二件無條件移除（各來源統一去重）。開新遊戲時綠／藍／紫將不自帶任何裝備、寶物庫不預置，紫專屬與一般名品皆須蒐集，金／紅專屬開局由本人穿戴；稱霸新征程只保留金／紅階裝備與坐騎（含金／紅專屬），綠／藍／紫階（含紫將專屬）脫下移除、不帶入。</p>
-  <p><b>品階・專屬裝備</b>　人物、武器、坐騎皆依紅＞金＞紫＞藍＞綠整理。紅將（無雙）與金將（奇人）專屬裝備與坐騎開局由本人穿戴、不綁定，可卸下回寶庫或轉移給任一武將，本人套裝裝備能力+20%（合計加成×1.2；紅階裝備總加成 15-16、坐騎 12-13；金階裝備 12-14、坐騎 10-11）。<b>紫將（三國名將）專屬裝備（9-11）與坐騎（7-9）不自帶</b>：81 人共 162 件散落全圖，玩家蒐集入寶物庫後，可裝備給任一武將（非本人也可穿戴並顯示），裝備才生效，卸下即失效，被俘會被繳獲需重新蒐集；同一專屬裝備＋坐騎成套同穿，裝備能力+10%（合計加成×1.1、四捨五入），穿在對應專屬角色本人身上改+20%（×1.2、不疊加），少一件或不同主人混穿無套裝加成；每人只能裝一件裝備、一匹坐騎，武將列、詳情、全身立繪的裝備欄／坐騎欄內已有物品時顯示該物品名稱，沒有才顯示「裝備」／「坐騎」，點按即列出本將裝備中與寶物庫道具供裝備／卸下（他人已裝備的不顯示）。一般名品可裝備給任何武將補強藍將、綠將。</p>
+  <p><b>品階・專屬裝備</b>　人物（在野清單綠→藍→紫→金→紅除外）、武器、坐騎皆依紅＞金＞紫＞藍＞綠整理。紅將（無雙）與金將（奇人）專屬裝備與坐騎開局由本人穿戴、不綁定，可卸下回寶庫或轉移給任一武將，本人套裝裝備能力+20%（合計加成×1.2；紅階裝備總加成 15-16、坐騎 12-13；金階裝備 12-14、坐騎 10-11）。<b>紫將（三國名將）專屬裝備（9-11）與坐騎（7-9）不自帶</b>：81 人共 162 件散落全圖，玩家蒐集入寶物庫後，可裝備給任一武將（非本人也可穿戴並顯示），裝備才生效，卸下即失效，被俘會被繳獲需重新蒐集；同一專屬裝備＋坐騎成套同穿，裝備能力+10%（合計加成×1.1、四捨五入），穿在對應專屬角色本人身上改+20%（×1.2、不疊加），少一件或不同主人混穿無套裝加成；每人只能裝一件裝備、一匹坐騎，武將列、詳情、全身立繪的裝備欄／坐騎欄內已有物品時顯示該物品名稱，沒有才顯示「裝備」／「坐騎」，點按即列出本將裝備中與寶物庫道具供裝備／卸下（他人已裝備的不顯示）。一般名品可裝備給任何武將補強藍將、綠將。</p>
   <p><b>開局</b>　選戰史→選君主（奇人「困難」「地獄」、無雙僅「地獄」難度可選；「一般」皆不可選）；選君主頁上方先選難度。城名、景色、音效於開始新遊戲時預設開啟，局內點地圖右側「工具」伸展按鈕展開後可隨時開關，再點一次收合。</p>
   <p><b>存檔</b>　結束回合自動存檔；下次按「繼續遊戲」接續。金／紅將通關累積名單另行保存：通關新征程保留累積，點「全新開始」進遊戲則清除全部記錄：目前已累積 ${loadUnlockedGens().length} 位（${unlockedGenText(loadUnlockedGens())}）。</p>
   <p><b>導覽</b>　新局與首次開面板會介紹按鈕；下方可重看。</p></div>
@@ -8499,12 +8505,14 @@ function heroFigureHTML(info){
   return `<div class="hf-body" role="img" aria-label="${info.name}全身立繪" style="background-image:url('${hd}');background-size:cover;background-position:50% 50%"></div>`;
 }
 /* 全身介面左右箭頭：同勢力武將，依武將清單順序循環切換
-   （紅金紫藍綠為準，與武將頁／在野清單一致；同階我方／他方依統＋武、在野依統＋智。） */
+   （我方／他方紅金紫藍綠、在野綠藍紫金紅，與武將頁／在野清單一致；
+   同階我方／他方依統＋武、在野依統＋智。） */
 function heroNavNames(name){
   const live=(typeof S!=="undefined"&&S&&S.gens)?S.gens.find(g=>g.name===name):null;
   if(live){
-    const key=live.faction==="free"?(g=>g.stats[0]+g.stats[2]):(g=>g.stats[0]+g.stats[1]);
-    return sortGensByTier(S.gens.filter(g=>g.faction===live.faction),key).map(g=>g.name);
+    if(live.faction==="free")
+      return sortFreeGensByTier(S.gens.filter(g=>g.faction==="free"),g=>g.stats[0]+g.stats[2]).map(g=>g.name);
+    return sortGensByTier(S.gens.filter(g=>g.faction===live.faction),g=>g.stats[0]+g.stats[1]).map(g=>g.name);
   }
   const base=GENERALS.find(a=>a[0]===name);
   if(!base)return[name];
