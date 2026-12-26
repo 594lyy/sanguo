@@ -4610,7 +4610,8 @@ function buildMapStaticHTML(){
     [742,72,.9,1],[806,96,.75,0],[262,356,1.1,1],[330,382,.95,0],[206,404,.85,0],[372,452,.9,0],[448,566,.95,0],
     [402,606,.8,0],[168,548,.95,0],[226,640,.85,0],[800,660,.85,0],[742,706,.8,0],[496,724,.8,0],[788,612,.8,0],
     [935,654,.42,0],[538,834,.4,0],[128,140,.85,1],[640,120,.7,0]];
-  h+='<g class="scenery">';ranges.forEach(r=>{h+=peak(r[0],r[1],r[2],r[3])});
+  /* 圖層順序：河流／湖泊先畫（低），山與松林後畫壓在水面之上（高），城池層在 drawMap 最後畫、為全圖最高 */
+  let mtn='<g class="scenery">';ranges.forEach(r=>{mtn+=peak(r[0],r[1],r[2],r[3])});
   // 松林（江南 / 巴蜀）
   let seed=13;const srand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   const pine=(x,y,sc)=>`<g transform="translate(${x},${y}) scale(${sc})" opacity=".72">
@@ -4620,9 +4621,9 @@ function buildMapStaticHTML(){
     <path d="M-4.4 -5.6 Q0 -11 4.4 -5.6 Q2.2 -3.8 0 -4.8 Q-2.2 -3.8 -4.4 -5.6Z" fill="#31704c"/></g>`;
   for(let i=0;i<46;i++){const south=i<32;
     const x=south?180+srand()*620:150+srand()*300,y=south?566+srand()*196:430+srand()*240;
-    h+=pine(x.toFixed(0),y.toFixed(0),(0.75+srand()*0.8).toFixed(2));}
-  h+='</g>';
-  // 河流與湖泊（同屬景色，隨景色鍵一起隱藏／顯示）
+    mtn+=pine(x.toFixed(0),y.toFixed(0),(0.75+srand()*0.8).toFixed(2));}
+  mtn+='</g>';
+  // 河流與湖泊（同屬景色，隨景色鍵一起隱藏／顯示；圖層低於山，先畫進 h、山隨後壓上）
   h+='<g class="scenery">';
   const river=(d,w)=>`<path d="${d}" fill="none" stroke="#173a56" stroke-width="${w+4.5}" stroke-linecap="round" opacity=".8"/>
     <path d="${d}" fill="none" stroke="#2f6188" stroke-width="${w}" stroke-linecap="round" opacity=".9"/>
@@ -4639,6 +4640,7 @@ function buildMapStaticHTML(){
     <ellipse cx="${x-rx*0.3}" cy="${y-ry*0.3}" rx="${rx*0.42}" ry="${ry*0.36}" fill="#8fc2e4" opacity=".35"/>`;
   h+=lake(540,600,26,13)+lake(706,596,22,12)+lake(884,540,15,9)+lake(776,478,18,10);
   h+='</g>';
+  h+=mtn; /* 山與松林壓在河流／湖泊之上 */
   // 霧氣
   h+=`<ellipse cx="330" cy="430" rx="150" ry="20" fill="url(#fogG)"/>
       <ellipse cx="700" cy="640" rx="170" ry="22" fill="url(#fogG)"/>
@@ -4701,13 +4703,14 @@ function drawMap(){
   const m=mapEls.map||(mapEls.map=$("map"));
   if(!mapEls.cityLayer){ /* 地圖 DOM 只組一次：地形（快取圖片就緒後換成圖片）+ 地名 + 城池層 */
     if(!mapStaticHTML)mapStaticHTML=buildMapStaticHTML();
+    /* 圖層由低到高：地形（海陸→河流湖泊→山林）→ 地名 → 暗角 → 台灣小船 → 城池（最高，選中城再置於城池層之首） */
     m.innerHTML=mapStaticHTML.defs
       +'<g id="mapStatic">'+(mapBmp.ready?mapBitmapHTML():mapStaticHTML.terrain)+'</g>'
       +'<g id="mapLabels">'+mapStaticHTML.labels+'</g>'
-      +'<g id="cityLayer"></g>'
       +'<rect x="-420" y="-820" width="1840" height="2440" fill="url(#vig)" pointer-events="none"/>'
-      +'<g id="selCityLayer"></g>'
-      +'<g id="boatLayer">'+twBoatSVG()+'</g>';
+      +'<g id="boatLayer">'+twBoatSVG()+'</g>'
+      +'<g id="cityLayer"></g>'
+      +'<g id="selCityLayer"></g>';
     mapEls.cityLayer=$("cityLayer");mapEls.selCityLayer=$("selCityLayer");
     mapEls.staticLayer=$("mapStatic");
     if(mapBmp.ready)mapBmp.active=true;
@@ -4743,7 +4746,7 @@ function drawMap(){
    Cache Storage 持久保存，下次開啟直接讀取、不必重新烘焙。
    景色開/關各一張、兩張都解碼完成才換上，切換即時不閃爍；烘焙或快取不可用時維持向量地圖。 */
 const MAP_BMP_BOX={x:-200,y:-200,w:1400,h:1260};
-const MAP_CACHE_NAME="zgzb-map-v1"; /* 地形改版時遞增，舊快取自動清除 */
+const MAP_CACHE_NAME="zgzb-map-v2"; /* 地形改版時遞增，舊快取自動清除（v2：山圖層高於河流湖泊） */
 const mapBmp={ready:false,active:false,on:null,off:null};
 function mapBmpScale(){const dpr=window.devicePixelRatio||1;
   return Math.min(dpr>1.5?2.5:2.85,Math.max(2,(window.innerWidth||400)*dpr/300))}
